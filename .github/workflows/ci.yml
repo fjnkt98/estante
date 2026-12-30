@@ -23,12 +23,12 @@ jobs:
           version: 2026.11.12
           install: true
           cache: true
-      - run: mise run pinact-check
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
       - run: pnpm install --frozen-lockfile
       - run: mise run generate
       - run: git diff --exit-code
-      - run: mise run '//:lint:*' ::: '//...:lint:*'
+      - run: mise run lint
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: mise run vuln
       - run: mise run '//...:test'
       - run: mise run '//...:build'

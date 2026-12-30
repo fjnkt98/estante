@@ -6,6 +6,13 @@ run = "terraform init"
 description = "Apply the local Terraform module"
 run = "terraform apply -auto-approve"
 
+[tasks."fmt:terraform"]
+description = "Format the local Terraform module"
+run = "terraform fmt"
+
 [tasks."lint:terraform"]
-description = "Check Terraform formatting when the local module is initialized"
-run = "if [ -d .terraform ]; then terraform fmt -check; fi"
+description = "Check Terraform formatting and lint the local module"
+run = [
+  "terraform fmt -check",
+  "tflint",
+]

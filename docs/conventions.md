@@ -12,7 +12,12 @@
 - サブディレクトリの `mise.toml` にはタスクだけを書く
 - 生成は `mise run generate`。`//api:generate`、`//backend:generate`、`//packages/client:generate` の順に走る
 - proto の生成は `buf generate`。プラグインは BSR の remote plugin で、版は `api/buf.gen.yaml` に固定する
-- lint は道具ごとに `lint:<tool>`。まとめて走らせるときは `mise run '//:lint:*' ::: '//...:lint:*'`
+- lint は道具ごとに `lint:<tool>`。まとめて走らせるときは `mise run lint`
+- `lint:go` は `go mod tidy -diff` のあと `golangci-lint run ./...` を走らせる
+- `lint:action` は `actionlint` と `pinact run --check` を走らせる
+- `lint:terraform` は `infra/local` で `terraform fmt -check` と `tflint` を走らせる
+- 整形は `fmt:go` と `//infra/local:fmt:terraform`
+- 既知の脆弱性は `mise run vuln`。CI では lint の次の独立した step で走らせる
 - 手元のプロセスは `mise run //backend:api` のようにタスクから起動する
 
 ## 環境変数
@@ -33,9 +38,8 @@
 - CI は `push` だけで動かす。ブランチへ push すれば PR のコミットにも check が付く
 - `pull_request` は使わない。fork からの実行や、権限の広い token と組み合わさった事故を避ける
 - `pull_request_target` は使わない。信頼できないコードを、書き込み権限のある token で動かしてしまう
-- workflow の action は pinact で SHA に固定する。確認は `mise run pinact-check`
-- CI の pinact には既定の `GITHUB_TOKEN` だけを渡す。匿名の API 制限で落とさない
-- `lint:pinact` は `--no-api` で、SHA と version comment だけを見る
+- workflow の action は pinact で SHA に固定する。確認は `mise run lint:action`
+- CI の lint には既定の `GITHUB_TOKEN` だけを渡す。`pinact run --check` が匿名の API 制限で落ちないようにする
 
 ## Go
 
