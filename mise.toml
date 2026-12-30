@@ -20,6 +20,9 @@ dbmate = "2.28.0"
 golangci-lint = "2.16.0"
 terraform = "1.14.3"
 pinact = "5.0.2"
+actionlint = "1.7.12"
+tflint = "0.64.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.10.0"
 
 [env]
 _.path = ["bin"]
@@ -47,17 +50,31 @@ run = [
   "mise run //packages/client:generate",
 ]
 
+[tasks."fmt:go"]
+description = "Format Go"
+run = "golangci-lint fmt"
+
 [tasks."lint:go"]
 description = "Lint Go"
-run = "golangci-lint run ./..."
+run = [
+  "go mod tidy -diff",
+  "golangci-lint run ./...",
+]
 
-[tasks."lint:pinact"]
-description = "Check GitHub Actions pins without the GitHub API"
-run = "pinact run --fix=false --no-api"
+[tasks."lint:action"]
+description = "Lint GitHub Actions workflow files and pins"
+run = [
+  "actionlint",
+  "pinact run --check",
+]
 
 [tasks.lint]
 description = "Run every lint task in the monorepo"
 depends = ["//:lint:*", "//...:lint:*"]
+
+[tasks.vuln]
+description = "Scan Go dependencies for known vulnerabilities"
+run = "govulncheck ./..."
 
 [tasks.up]
 description = "Start local Postgres, OpenSearch, and Floci"
@@ -74,7 +91,3 @@ run = "go test -tags e2e ./e2e -count=1"
 [tasks.pinact]
 description = "Pin GitHub Actions in workflow files"
 run = "pinact run"
-
-[tasks.pinact-check]
-description = "Check that GitHub Actions are pinned"
-run = "pinact run --check"
