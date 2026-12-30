@@ -15,6 +15,7 @@
 - `pull_request_target` は使わない。信頼できないコードを、書き込み権限のある token で動かしてしまう
 - workflow の action は pinact で SHA に固定する。確認は `mise run pinact-check`
 - CI の pinact には既定の `GITHUB_TOKEN` だけを渡す。匿名の API 制限で落とさない
+- `scripts/lint.sh` の pinact は `--no-api` で、SHA と version comment だけを見る
 
 ## Go
 
