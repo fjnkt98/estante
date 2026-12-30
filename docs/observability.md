@@ -29,6 +29,8 @@ span に API キー、公開キー、JWT、ゲートウェイトークンは書�
 
 backend の RPC ログは slog の JSON です。`trace_id` と `span_id` を同じ行に出します。ログ本文に資格情報は書きません。
 
+請求用の usage ログは診断ログと別です。`kind=usage` で分けます。OpenTelemetry のサンプリングでは落としません。詳細は [metering.md](metering.md) です。
+
 ## 送り先
 
 アプリは OTLP で collector に送ります。AWS の目標は ADOT collector から CloudWatch と X-Ray です。

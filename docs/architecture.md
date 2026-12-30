@@ -37,6 +37,8 @@ flowchart LR
 
 プロセスは `api` と `worker` です。proto のサービスはドメインごとに分けます。初期スライスは `CatalogService`、`SearchService`、`ConsoleService` です。後から Review、Event、Recommendation を足し、必要ならプロセスを分割します。
 
+コントロールプレーンはテナント、プラン、キー、利用量、請求を扱う別モジュールです。データプレーンはカタログと検索です。詳細は [control-plane.md](control-plane.md) と [metering.md](metering.md) です。
+
 各モジュールは次の 4 層です。
 
 | 層 | 役割 |

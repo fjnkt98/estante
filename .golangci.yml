@@ -53,6 +53,13 @@ linters:
             - pkg: github.com/fjnkt98/estante/backend/internal/repository/console
             - pkg: github.com/jackc/pgx
             - pkg: google.golang.org/grpc
+        usage-domain:
+          files:
+            - "**/backend/internal/domain/usage/**"
+          deny:
+            - pkg: github.com/fjnkt98/estante/backend/internal/platform
+            - pkg: google.golang.org/grpc
+            - pkg: github.com/jackc/pgx
         outbox-domain:
           files:
             - "**/backend/internal/domain/outbox/**"

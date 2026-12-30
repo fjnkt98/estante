@@ -17,6 +17,7 @@ import (
 	"github.com/fjnkt98/estante/backend/internal/platform/ids"
 	"github.com/fjnkt98/estante/backend/internal/platform/logging"
 	"github.com/fjnkt98/estante/backend/internal/platform/postgres"
+	"github.com/fjnkt98/estante/backend/internal/platform/usage"
 	"github.com/fjnkt98/estante/backend/internal/platform/validate"
 	catalogpresentation "github.com/fjnkt98/estante/backend/internal/presentation/catalog"
 	consolepresentation "github.com/fjnkt98/estante/backend/internal/presentation/console"
@@ -68,9 +69,12 @@ func main() {
 	}
 
 	authn := auth.NewInterceptor(db.Queries(), verifier)
+	usageLog := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	usageRec := usage.NewRecorder(usageLog, clock.System{}, ids.V7{})
 	server := grpc.NewServer(
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 		grpc.ChainUnaryInterceptor(
+			usageRec.Unary(),
 			logging.Unary(log),
 			validate.Unary(),
 			authn.Unary(),
