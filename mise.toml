@@ -7,6 +7,7 @@ sqlc = "1.30.0"
 dbmate = "2.28.0"
 golangci-lint = "2.16.0"
 terraform = "1.14.3"
+pinact = "5.0.2"
 "go:google.golang.org/protobuf/cmd/protoc-gen-go" = "latest"
 "go:google.golang.org/grpc/cmd/protoc-gen-go-grpc" = "latest"
 "go:github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway" = "latest"
@@ -42,6 +43,14 @@ run = "docker compose down"
 [tasks.migrate]
 description = "Apply database migrations"
 run = "dbmate --migrations-dir backend/db/migrations --no-dump-schema up"
+
+[tasks.pinact]
+description = "Pin GitHub Actions in workflow files"
+run = "pinact run"
+
+[tasks.pinact-check]
+description = "Check that GitHub Actions are pinned"
+run = "pinact run --check"
 
 [tasks.seed]
 description = "Seed local tenants, keys, and a console user membership"

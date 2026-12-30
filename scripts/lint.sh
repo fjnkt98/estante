@@ -3,6 +3,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 bash scripts/check-backend-layout.sh
+pinact run --check
 buf lint api
 golangci-lint run ./...
 pnpm lint

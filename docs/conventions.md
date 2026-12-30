@@ -13,6 +13,8 @@
 - CI は `push` だけで動かす。ブランチへ push すれば PR のコミットにも check が付く
 - `pull_request` は使わない。fork からの実行や、権限の広い token と組み合わさった事故を避ける
 - `pull_request_target` は使わない。信頼できないコードを、書き込み権限のある token で動かしてしまう
+- workflow の action は pinact で SHA に固定する。確認は `mise run pinact-check`
+- CI の pinact には既定の `GITHUB_TOKEN` だけを渡す。匿名の API 制限で落とさない
 
 ## Go
 
