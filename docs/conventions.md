@@ -45,6 +45,7 @@
 - それより深いディレクトリは作らない。分割はファイルで行う
 - パッケージ内のファイル境界は、必要になったら declscope を入れる。今は入れない
 - domain は I/O を持たない。時計と ID は引数で渡す。telemetry も domain に置かない
+- ID は UUIDv7 だけを使う。`uuid.New()` の v4 には落とさない
 - usecase はポートに依存し、単体テストでは偽物を渡す
 - テストの判定は testify の `require` と `assert` を使う
 - slice、map、検索の処理は、短くなるときに `github.com/samber/lo` を使う
