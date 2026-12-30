@@ -1,6 +1,9 @@
 package console
 
-import "github.com/google/uuid"
+import (
+	"github.com/google/uuid"
+	"github.com/samber/lo"
+)
 
 type Membership struct {
 	TenantID   uuid.UUID
@@ -10,12 +13,9 @@ type Membership struct {
 }
 
 func CanSelectTenant(memberships []Membership, tenantID uuid.UUID) bool {
-	for _, m := range memberships {
-		if m.TenantID == tenantID {
-			return true
-		}
-	}
-	return false
+	return lo.ContainsBy(memberships, func(m Membership) bool {
+		return m.TenantID == tenantID
+	})
 }
 
 func DefaultTenant(memberships []Membership) (uuid.UUID, bool) {

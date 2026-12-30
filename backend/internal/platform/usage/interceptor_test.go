@@ -11,6 +11,8 @@ import (
 	"github.com/fjnkt98/estante/backend/internal/platform/clock"
 	"github.com/fjnkt98/estante/backend/internal/platform/ids"
 	"github.com/google/uuid"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -28,32 +30,16 @@ func TestUnaryRecordsOneUsageEvent(t *testing.T) {
 		SetTenant(ctx, tenantID)
 		return "ok", nil
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 
 	var got map[string]any
-	if err := json.Unmarshal(buf.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	if got["kind"] != "usage" {
-		t.Fatalf("kind = %v", got["kind"])
-	}
-	if got["event_id"] != eventID.String() {
-		t.Fatalf("event_id = %v", got["event_id"])
-	}
-	if got["tenant_id"] != tenantID.String() {
-		t.Fatalf("tenant_id = %v", got["tenant_id"])
-	}
-	if got["rpc"] != "/estante.catalog.v1.CatalogService/GetProduct" {
-		t.Fatalf("rpc = %v", got["rpc"])
-	}
-	if got["status"] != "OK" {
-		t.Fatalf("status = %v", got["status"])
-	}
-	if got["occurred_at"] != now.Format(time.RFC3339Nano) {
-		t.Fatalf("occurred_at = %v", got["occurred_at"])
-	}
+	require.NoError(t, json.Unmarshal(buf.Bytes(), &got))
+	assert.Equal(t, "usage", got["kind"])
+	assert.Equal(t, eventID.String(), got["event_id"])
+	assert.Equal(t, tenantID.String(), got["tenant_id"])
+	assert.Equal(t, "/estante.catalog.v1.CatalogService/GetProduct", got["rpc"])
+	assert.Equal(t, "OK", got["status"])
+	assert.Equal(t, now.Format(time.RFC3339Nano), got["occurred_at"])
 }
 
 func TestUnaryRecordsFailedRequestStatus(t *testing.T) {
@@ -63,17 +49,9 @@ func TestUnaryRecordsFailedRequestStatus(t *testing.T) {
 	_, err := rec.Unary()(context.Background(), nil, &grpc.UnaryServerInfo{FullMethod: "/estante.catalog.v1.CatalogService/CreateProduct"}, func(context.Context, any) (any, error) {
 		return nil, status.Error(codes.Unauthenticated, "missing credentials")
 	})
-	if status.Code(err) != codes.Unauthenticated {
-		t.Fatalf("err = %v", err)
-	}
+	assert.Equal(t, codes.Unauthenticated, status.Code(err))
 	var got map[string]any
-	if err := json.Unmarshal(buf.Bytes(), &got); err != nil {
-		t.Fatal(err)
-	}
-	if got["status"] != "Unauthenticated" {
-		t.Fatalf("status = %v", got["status"])
-	}
-	if got["tenant_id"] != "" {
-		t.Fatalf("tenant_id = %v", got["tenant_id"])
-	}
+	require.NoError(t, json.Unmarshal(buf.Bytes(), &got))
+	assert.Equal(t, "Unauthenticated", got["status"])
+	assert.Equal(t, "", got["tenant_id"])
 }

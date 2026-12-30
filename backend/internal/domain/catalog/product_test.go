@@ -1,11 +1,12 @@
 package catalog
 
 import (
-	"errors"
 	"testing"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func TestNewProductAcceptsValidInput(t *testing.T) {
@@ -22,21 +23,12 @@ func TestNewProductAcceptsValidInput(t *testing.T) {
 		Currency:   "jpy",
 		Now:        now,
 	})
-	if err != nil {
-		t.Fatalf("NewProduct: %v", err)
-	}
-	if got.SKU != "sku-1" {
-		t.Fatalf("sku = %q", got.SKU)
-	}
-	if got.Name != "棚" {
-		t.Fatalf("name = %q", got.Name)
-	}
-	if got.Currency != "JPY" {
-		t.Fatalf("currency = %q", got.Currency)
-	}
-	if !got.CreatedAt.Equal(now) || !got.UpdatedAt.Equal(now) {
-		t.Fatalf("timestamps = %v %v", got.CreatedAt, got.UpdatedAt)
-	}
+	require.NoError(t, err)
+	assert.Equal(t, "sku-1", got.SKU)
+	assert.Equal(t, "棚", got.Name)
+	assert.Equal(t, "JPY", got.Currency)
+	assert.True(t, got.CreatedAt.Equal(now))
+	assert.True(t, got.UpdatedAt.Equal(now))
 }
 
 func TestNewProductRejectsEmptySKU(t *testing.T) {
@@ -49,9 +41,7 @@ func TestNewProductRejectsEmptySKU(t *testing.T) {
 		Currency:   "JPY",
 		Now:        time.Date(2026, 12, 30, 12, 0, 0, 0, time.UTC),
 	})
-	if !errors.Is(err, ErrInvalidSKU) {
-		t.Fatalf("err = %v", err)
-	}
+	require.ErrorIs(t, err, ErrInvalidSKU)
 }
 
 func TestProductCreatedRequiresEventID(t *testing.T) {
@@ -64,11 +54,7 @@ func TestProductCreatedRequiresEventID(t *testing.T) {
 		Currency:   "JPY",
 		Now:        time.Date(2026, 12, 30, 12, 0, 0, 0, time.UTC),
 	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	require.NoError(t, err)
 	_, err = ProductCreated(uuid.Nil, product, []byte(`{}`))
-	if !errors.Is(err, ErrInvalidProduct) {
-		t.Fatalf("err = %v", err)
-	}
+	require.ErrorIs(t, err, ErrInvalidProduct)
 }

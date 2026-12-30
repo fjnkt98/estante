@@ -46,6 +46,9 @@
 - パッケージ内のファイル境界は、必要になったら declscope を入れる。今は入れない
 - domain は I/O を持たない。時計と ID は引数で渡す。telemetry も domain に置かない
 - usecase はポートに依存し、単体テストでは偽物を渡す
+- テストの判定は testify の `require` と `assert` を使う
+- slice、map、検索の処理は、短くなるときに `github.com/samber/lo` を使う
+- domain でも lo を使ってよい。副作用や非決定的な helper は domain に置かない
 
 層の依存は golangci-lint の depguard で見る。ディレクトリの深さは `//backend:lint:layout` で見る。
 

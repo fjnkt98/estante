@@ -1,27 +1,23 @@
 package search
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+)
 
 func TestNormalizeQueryTrimsAndCaps(t *testing.T) {
-	if got := NormalizeQuery("  棚  "); got != "棚" {
-		t.Fatalf("got %q", got)
-	}
+	assert.Equal(t, "棚", NormalizeQuery("  棚  "))
 	long := make([]rune, 250)
 	for i := range long {
 		long[i] = 'a'
 	}
-	if got := NormalizeQuery(string(long)); utf8Len(got) != 200 {
-		t.Fatalf("len = %d", utf8Len(got))
-	}
+	assert.Equal(t, 200, utf8Len(NormalizeQuery(string(long))))
 }
 
 func TestNormalizePageSizeDefaultsAndCaps(t *testing.T) {
-	if got := NormalizePageSize(0); got != 20 {
-		t.Fatalf("got %d", got)
-	}
-	if got := NormalizePageSize(500); got != 100 {
-		t.Fatalf("got %d", got)
-	}
+	assert.Equal(t, int32(20), NormalizePageSize(0))
+	assert.Equal(t, int32(100), NormalizePageSize(500))
 }
 
 func utf8Len(s string) int {

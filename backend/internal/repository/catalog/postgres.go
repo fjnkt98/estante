@@ -11,6 +11,7 @@ import (
 	"github.com/fjnkt98/estante/observability"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/samber/lo"
 	"strings"
 )
 
@@ -71,10 +72,9 @@ func (r *Products) List(ctx context.Context, tenantID uuid.UUID, limit int32) ([
 		if err != nil {
 			return err
 		}
-		out = make([]catalogdomain.Product, 0, len(rows))
-		for _, row := range rows {
-			out = append(out, mapProduct(row))
-		}
+		out = lo.Map(rows, func(row db.Product, _ int) catalogdomain.Product {
+			return mapProduct(row)
+		})
 		return nil
 	})
 	return out, err

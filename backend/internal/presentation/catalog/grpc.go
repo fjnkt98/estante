@@ -9,6 +9,7 @@ import (
 	"github.com/fjnkt98/estante/backend/internal/platform/auth"
 	catalogusecase "github.com/fjnkt98/estante/backend/internal/usecase/catalog"
 	"github.com/google/uuid"
+	"github.com/samber/lo"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -79,10 +80,9 @@ func (s *CatalogServer) ListProducts(ctx context.Context, req *catalogv1.ListPro
 	if err != nil {
 		return nil, mapError(err)
 	}
-	out := make([]*catalogv1.Product, 0, len(products))
-	for _, product := range products {
-		out = append(out, toProto(product))
-	}
+	out := lo.Map(products, func(product catalogdomain.Product, _ int) *catalogv1.Product {
+		return toProto(product)
+	})
 	return &catalogv1.ListProductsResponse{Products: out}, nil
 }
 

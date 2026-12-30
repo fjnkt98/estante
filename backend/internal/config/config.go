@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"strings"
+
+	"github.com/samber/lo"
 )
 
 type API struct {
@@ -87,13 +89,8 @@ func getenv(key, fallback string) string {
 }
 
 func splitCSV(v string) []string {
-	parts := strings.Split(v, ",")
-	out := make([]string, 0, len(parts))
-	for _, p := range parts {
+	return lo.FilterMap(strings.Split(v, ","), func(p string, _ int) (string, bool) {
 		p = strings.TrimSpace(p)
-		if p != "" {
-			out = append(out, p)
-		}
-	}
-	return out
+		return p, p != ""
+	})
 }
