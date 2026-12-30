@@ -1,0 +1,17 @@
+# マイグレーションは dbmate にする
+
+## ステータス
+
+採用
+
+## 背景
+
+PostgreSQL のスキーマ変更を SQL のまま管理したいです。
+
+## 決定
+
+dbmate を使います。マイグレーションは `backend/db/migrations` です。
+
+## 捨てた案
+
+goose は捨てました。合意した道具は dbmate です。
