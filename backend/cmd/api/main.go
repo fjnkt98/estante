@@ -29,6 +29,7 @@ import (
 	consoleusecase "github.com/fjnkt98/estante/backend/internal/usecase/console"
 	searchusecase "github.com/fjnkt98/estante/backend/internal/usecase/search"
 	"github.com/fjnkt98/estante/observability"
+	"github.com/urfave/cli/v3"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/health"
@@ -37,25 +38,35 @@ import (
 )
 
 func main() {
-	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	shutdown, err := observability.Setup(context.Background(), "estante-api")
-	if err != nil {
-		log.Error("telemetry", "err", err)
+	cmd := &cli.Command{
+		Name:   "api",
+		Usage:  "run the backend gRPC API",
+		Flags:  append(config.APIFlags(), observability.Flags()...),
+		Action: run,
+	}
+	if err := cmd.Run(context.Background(), os.Args); err != nil {
+		slog.New(slog.NewJSONHandler(os.Stdout, nil)).Error("api", "err", err)
 		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, cmd *cli.Command) error {
+	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	shutdown, err := observability.Setup(ctx, "estante-api", observability.Load(cmd))
+	if err != nil {
+		return err
 	}
 	defer func() { _ = shutdown(context.Background()) }()
-	cfg, err := config.LoadAPI()
+	cfg, err := config.LoadAPI(cmd)
 	if err != nil {
-		log.Error("config", "err", err)
-		os.Exit(1)
+		return err
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	ctx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
 	db, err := postgres.Open(ctx, cfg.DatabaseURL)
 	if err != nil {
-		log.Error("database", "err", err)
-		os.Exit(1)
+		return err
 	}
 	defer db.Close()
 
@@ -63,8 +74,7 @@ func main() {
 	if cfg.CognitoJWKSURL != "" && cfg.CognitoIssuer != "" {
 		verifier, err = auth.NewJWTVerifier(ctx, cfg.CognitoJWKSURL, cfg.CognitoIssuer, cfg.CognitoAudience)
 		if err != nil {
-			log.Error("jwks", "err", err)
-			os.Exit(1)
+			return err
 		}
 	}
 
@@ -92,16 +102,12 @@ func main() {
 
 	lis, err := net.Listen("tcp", cfg.GRPCAddr)
 	if err != nil {
-		log.Error("listen", "err", err)
-		os.Exit(1)
+		return err
 	}
 	go func() {
 		<-ctx.Done()
 		server.GracefulStop()
 	}()
 	log.Info("api listening", "addr", cfg.GRPCAddr)
-	if err := server.Serve(lis); err != nil {
-		log.Error("serve", "err", err)
-		os.Exit(1)
-	}
+	return server.Serve(lis)
 }

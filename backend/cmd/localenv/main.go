@@ -12,7 +12,9 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider"
+	"github.com/fjnkt98/estante/backend/internal/config"
 	"github.com/fjnkt98/estante/backend/internal/platform/awsx"
+	"github.com/urfave/cli/v3"
 )
 
 type terraformOutput struct {
@@ -20,13 +22,22 @@ type terraformOutput struct {
 }
 
 func main() {
-	if err := run(); err != nil {
+	cmd := &cli.Command{
+		Name:  "localenv",
+		Usage: "write Terraform outputs into mise.local.toml",
+		Flags: append([]cli.Flag{
+			config.StringFlag("aws-region", "AWS_REGION", "us-east-1", "AWS region"),
+			config.StringFlag("aws-endpoint", "AWS_ENDPOINT_URL", "", "AWS endpoint URL"),
+		}, config.AWSCredentialFlags()...),
+		Action: run,
+	}
+	if err := cmd.Run(context.Background(), os.Args); err != nil {
 		fmt.Fprintf(os.Stderr, "localenv: %v\n", err)
 		os.Exit(1)
 	}
 }
 
-func run() error {
+func run(ctx context.Context, cmd *cli.Command) error {
 	root, err := repoRoot()
 	if err != nil {
 		return err
@@ -44,7 +55,7 @@ func run() error {
 	if pool == "" || client == "" || issuer == "" || jwks == "" || queue == "" || username == "" {
 		return fmt.Errorf("terraform outputs are incomplete")
 	}
-	sub, err := consoleUserSub(pool, username)
+	sub, err := consoleUserSub(ctx, cmd, pool, username)
 	if err != nil {
 		return err
 	}
@@ -105,9 +116,13 @@ func terraformOutputs(root string) (map[string]string, error) {
 	return out, nil
 }
 
-func consoleUserSub(pool, username string) (string, error) {
-	ctx := context.Background()
-	cfg, err := awsx.Load(ctx, getenv("AWS_REGION", "us-east-1"), os.Getenv("AWS_ENDPOINT_URL"))
+func consoleUserSub(ctx context.Context, cmd *cli.Command, pool, username string) (string, error) {
+	cfg, err := awsx.Load(ctx, awsx.Options{
+		Region:          cmd.String("aws-region"),
+		Endpoint:        cmd.String("aws-endpoint"),
+		AccessKeyID:     cmd.String("aws-access-key-id"),
+		SecretAccessKey: cmd.String("aws-secret-access-key"),
+	})
 	if err != nil {
 		return "", err
 	}
@@ -176,11 +191,4 @@ func parseEnvTable(raw string) map[string]string {
 		out[key] = value
 	}
 	return out
-}
-
-func getenv(key, fallback string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return fallback
 }

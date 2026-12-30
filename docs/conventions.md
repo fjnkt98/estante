@@ -18,7 +18,7 @@
 ## 環境変数
 
 - 開発とテストの環境変数は mise だけが持つ。`.env` は使わない
-- アプリはプロセスの環境変数だけを読む
+- アプリは urfave/cli の flag 経由でプロセスの環境変数を読む
 - 手元の固定値は、ルートの `mise.toml` の `[env]` に書く
 - Terraform のあとで決まる Cognito の ID とキュー URL、それに個人の上書きは、コミットしないルートの `mise.local.toml` に書く
 - `mise.local.toml` は `mise run //backend:local-env` が書く
@@ -49,8 +49,12 @@
 - テストの判定は testify の `require` と `assert` を使う
 - slice、map、検索の処理は、短くなるときに `github.com/samber/lo` を使う
 - domain でも lo を使ってよい。副作用や非決定的な helper は domain に置かない
+- Go のコマンドは urfave/cli v3 で書く
+- 環境変数は flag の `Sources: cli.EnvVars(...)` から読む。アプリコードで `os.Getenv` と `os.LookupEnv` は使わない
+- AWS SDK と OpenTelemetry には、読んだ値を明示して渡す
+- `LoadDefaultConfig` は資格情報が空のとき、共有設定ファイルと IMDS をまだ見る。そこは SDK の既定動作として残す
 
-層の依存は golangci-lint の depguard で見る。ディレクトリの深さは `//backend:lint:layout` で見る。
+層の依存は golangci-lint の depguard で見る。ディレクトリの深さは `//backend:lint:layout` で見る。`os.Getenv` は forbidigo で落とす。
 
 ## TypeScript
 

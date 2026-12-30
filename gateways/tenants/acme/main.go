@@ -7,10 +7,12 @@ import (
 	"net/http"
 	"os"
 
+	"fmt"
 	catalogv1 "github.com/fjnkt98/estante/api/gen/go/estante/catalog/v1"
 	"github.com/fjnkt98/estante/gateways/pkg/gateway"
 	"github.com/fjnkt98/estante/observability"
 	"github.com/labstack/echo/v5"
+	"github.com/urfave/cli/v3"
 	"google.golang.org/grpc/status"
 )
 
@@ -28,22 +30,32 @@ type itemResponse struct {
 }
 
 func main() {
-	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	shutdown, err := observability.Setup(context.Background(), "estante-gateway-acme")
-	if err != nil {
-		log.Error("telemetry", "err", err)
+	cmd := &cli.Command{
+		Name:   "gateway-acme",
+		Usage:  "run the Acme HTTP gateway",
+		Flags:  append(gateway.Flags(":8081"), observability.Flags()...),
+		Action: run,
+	}
+	if err := cmd.Run(context.Background(), os.Args); err != nil {
+		slog.New(slog.NewJSONHandler(os.Stdout, nil)).Error("gateway", "err", err)
 		os.Exit(1)
 	}
+}
+
+func run(ctx context.Context, cmd *cli.Command) error {
+	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	shutdown, err := observability.Setup(ctx, "estante-gateway-acme", observability.Load(cmd))
+	if err != nil {
+		return err
+	}
 	defer func() { _ = shutdown(context.Background()) }()
-	cfg := gateway.LoadConfig(":8081")
+	cfg := gateway.LoadConfig(cmd)
 	if cfg.GatewayToken == "" {
-		log.Error("ESTANTE_GATEWAY_TOKEN is required")
-		os.Exit(1)
+		return fmt.Errorf("ESTANTE_GATEWAY_TOKEN is required")
 	}
 	conn, err := gateway.Dial(cfg.BackendAddr)
 	if err != nil {
-		log.Error("dial", "err", err)
-		os.Exit(1)
+		return err
 	}
 	defer func() { _ = conn.Close() }()
 	client := catalogv1.NewCatalogServiceClient(conn)
@@ -76,10 +88,7 @@ func main() {
 		return c.JSON(http.StatusOK, itemResponse{ID: product.GetId(), ItemCode: product.GetSku(), Title: product.GetName(), Yen: product.GetPriceCents()})
 	})
 	log.Info("acme gateway listening", "addr", cfg.HTTPAddr)
-	if err := gateway.Start(e, cfg.HTTPAddr, "estante-gateway-acme"); err != nil {
-		log.Error("start", "err", err)
-		os.Exit(1)
-	}
+	return gateway.Start(e, cfg.HTTPAddr, "estante-gateway-acme")
 }
 
 func writeGRPCError(c *echo.Context, err error) error {

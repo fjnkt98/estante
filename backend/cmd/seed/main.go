@@ -5,10 +5,12 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/fjnkt98/estante/backend/internal/config"
 	"github.com/fjnkt98/estante/backend/internal/db"
 	"github.com/fjnkt98/estante/backend/internal/platform/auth"
 	"github.com/fjnkt98/estante/backend/internal/platform/postgres"
 	"github.com/google/uuid"
+	"github.com/urfave/cli/v3"
 )
 
 const (
@@ -21,44 +23,69 @@ const (
 )
 
 func main() {
-	ctx := context.Background()
-	databaseURL := os.Getenv("DATABASE_URL")
+	cmd := &cli.Command{
+		Name:  "seed",
+		Usage: "seed local tenants, keys, and a console user membership",
+		Flags: []cli.Flag{
+			config.StringFlag("database-url", "DATABASE_URL", "", "PostgreSQL URL"),
+			config.StringFlag("console-user-sub", "CONSOLE_USER_SUB", "local-console-user", "console user subject"),
+		},
+		Action: run,
+	}
+	if err := cmd.Run(context.Background(), os.Args); err != nil {
+		fmt.Fprintf(os.Stderr, "seed: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, cmd *cli.Command) error {
+	databaseURL := cmd.String("database-url")
 	if databaseURL == "" {
-		databaseURL = "postgres://postgres:postgres@localhost:5432/estante?sslmode=disable"
+		return fmt.Errorf("DATABASE_URL is required")
 	}
 	dbx, err := postgres.Open(ctx, databaseURL)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "database: %v\n", err)
-		os.Exit(1)
+		return err
 	}
 	defer dbx.Close()
 	q := dbx.Queries()
 
-	must(q.UpsertTenant(ctx, db.UpsertTenantParams{ID: postgres.UUID(uuid.MustParse(acmeTenant)), Slug: "acme", Name: "Acme"}))
-	must(q.UpsertTenant(ctx, db.UpsertTenantParams{ID: postgres.UUID(uuid.MustParse(otherTenant)), Slug: "other", Name: "Other"}))
-
-	sub := os.Getenv("CONSOLE_USER_SUB")
-	if sub == "" {
-		sub = "local-console-user"
+	if err := q.UpsertTenant(ctx, db.UpsertTenantParams{ID: postgres.UUID(uuid.MustParse(acmeTenant)), Slug: "acme", Name: "Acme"}); err != nil {
+		return err
 	}
-	must(q.UpsertMember(ctx, db.UpsertMemberParams{TenantID: postgres.UUID(uuid.MustParse(acmeTenant)), UserSub: sub, Role: "owner"}))
+	if err := q.UpsertTenant(ctx, db.UpsertTenantParams{ID: postgres.UUID(uuid.MustParse(otherTenant)), Slug: "other", Name: "Other"}); err != nil {
+		return err
+	}
 
-	must(q.UpsertAPIKey(ctx, db.UpsertAPIKeyParams{
+	sub := cmd.String("console-user-sub")
+	if err := q.UpsertMember(ctx, db.UpsertMemberParams{TenantID: postgres.UUID(uuid.MustParse(acmeTenant)), UserSub: sub, Role: "owner"}); err != nil {
+		return err
+	}
+
+	if err := q.UpsertAPIKey(ctx, db.UpsertAPIKeyParams{
 		ID: postgres.UUID(uuid.MustParse("0193e8a0-0000-7000-8000-0000000000a1")), TenantID: postgres.UUID(uuid.MustParse(acmeTenant)),
 		Name: "acme-server", KeyPrefix: "est_acme", KeyHash: auth.HashSecret(acmeAPIKey), Scopes: []string{"catalog:read", "catalog:write"},
-	}))
-	must(q.UpsertAPIKey(ctx, db.UpsertAPIKeyParams{
+	}); err != nil {
+		return err
+	}
+	if err := q.UpsertAPIKey(ctx, db.UpsertAPIKeyParams{
 		ID: postgres.UUID(uuid.MustParse("0193e8a0-0000-7000-8000-0000000000b1")), TenantID: postgres.UUID(uuid.MustParse(otherTenant)),
 		Name: "other-server", KeyPrefix: "est_other", KeyHash: auth.HashSecret(otherAPIKey), Scopes: []string{"catalog:read", "catalog:write"},
-	}))
-	must(q.UpsertPublicKey(ctx, db.UpsertPublicKeyParams{
+	}); err != nil {
+		return err
+	}
+	if err := q.UpsertPublicKey(ctx, db.UpsertPublicKeyParams{
 		ID: postgres.UUID(uuid.MustParse("0193e8a0-0000-7000-8000-0000000000a2")), TenantID: postgres.UUID(uuid.MustParse(acmeTenant)),
 		Name: "acme-widget", KeyPrefix: "pub_acme", KeyHash: auth.HashSecret(acmePublic), Scopes: []string{"catalog:read"},
-	}))
-	must(q.UpsertGatewayToken(ctx, db.UpsertGatewayTokenParams{
+	}); err != nil {
+		return err
+	}
+	if err := q.UpsertGatewayToken(ctx, db.UpsertGatewayTokenParams{
 		ID: postgres.UUID(uuid.MustParse("0193e8a0-0000-7000-8000-0000000000a3")), TenantID: postgres.UUID(uuid.MustParse(acmeTenant)),
 		Name: "acme-gateway", TokenHash: auth.HashSecret(acmeGateway),
-	}))
+	}); err != nil {
+		return err
+	}
 
 	fmt.Printf("ACME_TENANT_ID=%s\n", acmeTenant)
 	fmt.Printf("OTHER_TENANT_ID=%s\n", otherTenant)
@@ -67,11 +94,5 @@ func main() {
 	fmt.Printf("ACME_PUBLIC_KEY=%s\n", acmePublic)
 	fmt.Printf("ACME_GATEWAY_TOKEN=%s\n", acmeGateway)
 	fmt.Printf("CONSOLE_USER_SUB=%s\n", sub)
-}
-
-func must(err error) {
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "seed: %v\n", err)
-		os.Exit(1)
-	}
+	return nil
 }
