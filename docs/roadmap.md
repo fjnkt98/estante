@@ -12,4 +12,4 @@
 
 初期スライスは 1 の入口です。SKU 単位の商品作成と取得、最小の検索、outbox から OpenSearch への投入まで動きます。利用量はリクエストごとに usage ログへ出します。集計バッチ、コントロールプレーンの proto、キーキャッシュ、Project はまだありません。
 
-その後に、OpenSearch の kuromoji を使う本検索、一括投入（ImportJob）、レビュー、行動イベント、similar、bought_together、popular によるレコメンドを足します。MerchandisingRule、レビュー画像、商人返信、個人化は後回しです。支払い連携はコントロールプレーンの後です。
+その後に、OpenSearch の kuromoji を使う本検索、一括投入（ImportJob）、レビュー、行動イベント、similar、bought_together、popular によるレコメンドを足します。MerchandisingRule、レビュー画像、加盟店からの返信、個人化は後回しです。支払い連携はコントロールプレーンの後です。

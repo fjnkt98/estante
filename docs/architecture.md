@@ -31,13 +31,13 @@ flowchart LR
 
 バックエンドは gRPC だけを公開します。REST はゲートウェイが grpc-gateway または手書きの変換で提供します。ゲートウェイは DB にも検索エンジンにも触れません。
 
-コアのバックエンドはテナントごとに変えません。足りない機能は汎用の RPC とパラメータで足します。オプション定義を持たない商人向けの変換は、テナントゲートウェイが担います。
+コアのバックエンドはテナントごとに変えません。足りない機能は汎用の RPC とパラメータで足します。オプション定義を持たない加盟店向けの変換は、テナントゲートウェイが担います。
 
 ## モジュラーモノリス
 
 プロセスは `api` と `worker` です。proto のサービスはドメインごとに分けます。
 
-合意したコンテキストは次のとおりです。コアは search と recommendation です。支援は catalog、review、behavior です。汎用は tenancy と billing です。catalog、review、behavior は上流です。search と recommendation は上流のイベントを消費し、自分用の読み取りモデルを持ちます。コンテキスト同士は ID とイベントだけでつなぎます。
+合意したコンテキストは次のとおりです。コアは search と recommendation です。支援は catalog、review、behavior です。汎用は tenancy と billing です。catalog、review、behavior は上流です。search は catalog の商品イベントと review の RatingSummary を読み取りモデルに載せます。recommendation は catalog と behavior のイベントを消費し、自分用の読み取りモデルを持ちます。コンテキスト同士は ID とイベントだけでつなぎます。内部の参照は UUID です。加盟店向け API と行動イベントの受け口は `external_id` です。
 
 コントロールプレーンは tenancy と billing です。データプレーンは catalog、search、review、behavior、recommendation です。詳細は [control-plane.md](control-plane.md)、[metering.md](metering.md)、[domain.md](domain.md) です。
 
@@ -73,7 +73,7 @@ backend/internal/repository/catalog/*.go
 
 ## データの流れ
 
-PostgreSQL が正です。合意したモデルでは、データプレーンの単位は Project です。初期スキャフォールドはすべての業務テーブルに `tenant_id` を持ち、商品と outbox は行レベルセキュリティで隔離します。ID は UUIDv7 です。catalog の API とイベントは、合意後は商人の `external_id` を使います。現行の取得 RPC は内部 UUID です。
+PostgreSQL が正です。合意したモデルでは、データプレーンの単位は Project です。初期スキャフォールドはすべての業務テーブルに `tenant_id` を持ち、商品と outbox は行レベルセキュリティで隔離します。ID は UUIDv7 です。加盟店向けの catalog API は、合意後は加盟店の `external_id` を使います。コンテキスト同士の参照は内部 UUID です。現行の取得 RPC は内部 UUID です。
 
 商品の書き込みは、合意後は商品全体の upsert です。変更は同じトランザクションで outbox に書き、ワーカーが SQS に出し、search などの読み取りモデルへ届けます。初期スライスの検索 RPC は PostgreSQL を読みます。OpenSearch の本検索は後続です。
 

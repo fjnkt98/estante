@@ -1,6 +1,6 @@
 # behavior
 
-behavior は支援コンテキストです。店舗サイトとウィジェットから届く行動を、追記専用のイベントとして受けます。search と recommendation はこれらのイベントを消費し、自分用の読み取りモデルを持ちます。search がその読み取りモデルに何を載せるかは未決です。
+behavior は支援コンテキストです。加盟店のサイトとウィジェットから届く行動を、追記専用のイベントとして受けます。recommendation はこれらのイベントを消費し、自分用の読み取りモデルを持ちます。
 
 ## BehaviorEvent
 
@@ -12,7 +12,7 @@ BehaviorEvent は追記専用です。型は次のいずれかです。
 - add_to_cart
 - purchase
 
-各型は、その型専用のフィールドを持ちます。型ごとの固有フィールドは未決です。
+各型は、その型のフィールドを持ちます。
 
 全型に共通する項目です。
 
@@ -22,9 +22,10 @@ BehaviorEvent は追記専用です。型は次のいずれかです。
 | visitor_id | 訪問者 |
 | user_id | 任意。ログイン利用者 |
 | occurred_at | 発生時刻 |
-| attribution_token | 任意かどうかは未決。search または recommendation が返し、イベントが返す |
+| attribution_token | search または recommendation が返し、イベントが付けて送る |
+| 商品と Variant | 加盟店向けの受け口では `external_id` |
 
-purchase の送信には秘密鍵が必要です。公開キーは purchase 以外の行動イベントを送れます。詳細は [tenancy](tenancy.md) です。
+purchase の送信には秘密APIキーが必要です。公開APIキーは purchase 以外の行動イベントを送れます。詳細は [tenancy](tenancy.md) です。
 
 ## 現行スキャフォールド
 

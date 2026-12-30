@@ -8,7 +8,7 @@ Plan は価格と込みの利用量を持ちます。内容は変えません。
 
 ## Subscription
 
-Subscription は Tenant と Plan を結びます。期間と status を持ちます。status が取りうる値は未決です。
+Subscription は Tenant と Plan を結びます。期間と status を持ちます。
 
 ## UsageRecord
 

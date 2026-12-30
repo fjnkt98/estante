@@ -14,13 +14,13 @@ Project 集約が持つ項目です。
 
 | 項目 | 内容 |
 | --- | --- |
-| kind | `production` または `development`。作成後は変えない |
-| language | 言語。作成後は変えない |
-| currency | 通貨。作成後は変えない |
+| 種類 | `production` または `development`。作成後は変えない |
+| 言語 | 言語。作成後は変えない |
+| 通貨 | 通貨。作成後は変えない |
 
-ProjectCreated は Catalog、SearchConfig などを初期化します。初期化する対象の完全な一覧は未決です。ReviewPolicy を含むかどうかも未決です。
+ProjectCreated は Catalog、SearchConfig、ReviewPolicy を初期化します。
 
-データプレーンの Catalog、SearchConfig、ReviewPolicy、ApiKey は Project に閉じます。
+Catalog、SearchConfig、ReviewPolicy、SynonymGroup、Placement、ApiKey は Project に閉じます。
 
 ## ApiKey
 
@@ -28,15 +28,15 @@ ApiKey は 1 つの Project に閉じます。
 
 | 項目 | 内容 |
 | --- | --- |
-| 種類 | secret または public |
+| 種類 | 秘密APIキーまたは公開APIキー |
 | scopes | 許可する操作 |
-| expiry | 有効期限 |
-| revocation | 失効 |
+| 有効期限 | 期限 |
+| 失効 | 失効したかどうか |
 
 平文は発行時に一度だけ見せます。保存するのはハッシュです。
 
-public キーは行動イベントを送れます。purchase は送れません。secret キーは purchase を送れます。
+公開APIキーは行動イベントを送れます。purchase は送れません。秘密APIキーは purchase を送れます。レビューの投入にも秘密APIキーを使います。
 
 ## 現行スキャフォールド
 
-Project はありません。API キーと公開キーはテナントに紐づきます。公開キーは書き込み不可です。秘密キーと公開キーは別テーブルです。ゲートウェイトークンもあります。ゲートウェイトークンを tenancy に含めるかは未決です。proto サービス名は `ConsoleService` です。
+Project はありません。API キーと公開キーはテナントに紐づきます。公開キーは書き込み不可です。秘密キーと公開キーは別テーブルです。ゲートウェイトークンもあります。ゲートウェイトークンを tenancy のどこに置くかは未決です。proto サービス名は `ConsoleService` です。
