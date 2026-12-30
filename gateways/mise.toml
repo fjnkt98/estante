@@ -1,0 +1,19 @@
+[tasks.test]
+description = "Run gateway Go tests"
+run = "go test ./..."
+
+[tasks.build]
+description = "Build gateway binaries"
+run = [
+  "mkdir -p {{env.MISE_MONOREPO_ROOT}}/bin",
+  "go build -o {{env.MISE_MONOREPO_ROOT}}/bin/gateway-standard ./standard",
+  "go build -o {{env.MISE_MONOREPO_ROOT}}/bin/gateway-acme ./tenants/acme",
+]
+
+[tasks.standard]
+description = "Run the standard HTTP gateway"
+run = "go run ./standard"
+
+[tasks.acme]
+description = "Run the Acme HTTP gateway"
+run = "ESTANTE_HTTP_ADDR=:8081 ESTANTE_GATEWAY_TOKEN=gw_acme_local_gateway_token go run ./tenants/acme"

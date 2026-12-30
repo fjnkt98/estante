@@ -1,0 +1,16 @@
+[tasks.generate]
+description = "Generate the Orval client from OpenAPI"
+depends = ["//api:generate"]
+run = "pnpm generate"
+
+[tasks."lint:ts"]
+description = "Lint client TypeScript"
+run = "pnpm lint"
+
+[tasks.test]
+description = "Run client tests"
+run = "pnpm test"
+
+[tasks.build]
+description = "Typecheck the client"
+run = "pnpm build"

@@ -1,0 +1,11 @@
+[tasks."lint:ts"]
+description = "Lint widget TypeScript"
+run = "pnpm lint"
+
+[tasks.test]
+description = "Run widget tests"
+run = "pnpm test"
+
+[tasks.build]
+description = "Typecheck the widget"
+run = "pnpm build"

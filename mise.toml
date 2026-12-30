@@ -1,3 +1,15 @@
+monorepo_root = true
+
+[monorepo]
+config_roots = [
+  "api",
+  "backend",
+  "gateways",
+  "apps/*",
+  "packages/*",
+  "infra/local",
+]
+
 [tools]
 go = "1.27.5"
 node = "22"
@@ -8,29 +20,44 @@ dbmate = "2.28.0"
 golangci-lint = "2.16.0"
 terraform = "1.14.3"
 pinact = "5.0.2"
-"go:google.golang.org/protobuf/cmd/protoc-gen-go" = "latest"
-"go:google.golang.org/grpc/cmd/protoc-gen-go-grpc" = "latest"
-"go:github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway" = "latest"
-"go:github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2" = "latest"
 
 [env]
-_.path = ["{{config_root}}/bin"]
+_.path = ["bin"]
+POSTGRES_USER = "postgres"
+POSTGRES_PASSWORD = "postgres"
+POSTGRES_DB = "estante"
+DATABASE_URL = "postgres://estante:estante@localhost:5432/estante?sslmode=disable"
+WORKER_DATABASE_URL = "postgres://estante_worker:estante@localhost:5432/estante?sslmode=disable"
+AWS_REGION = "us-east-1"
+AWS_ENDPOINT_URL = "http://localhost:4566"
+AWS_ACCESS_KEY_ID = "test"
+AWS_SECRET_ACCESS_KEY = "test"
+OPENSEARCH_URL = "http://localhost:9200"
+ESTANTE_GRPC_ADDR = ":9090"
+ESTANTE_BACKEND_ADDR = "localhost:9090"
+ESTANTE_CORS_ORIGINS = "http://localhost:5173,http://localhost:5174"
+VITE_API_BASE = "http://localhost:8080"
+VITE_COGNITO_REDIRECT_URI = "http://localhost:5173/callback"
 
 [tasks.generate]
-description = "Generate protobuf, gRPC, gateway, OpenAPI, sqlc, and the Orval client"
-run = "bash scripts/generate.sh"
+description = "Generate protobuf, sqlc, and the Orval client"
+run = [
+  "mise run //api:generate",
+  "mise run //backend:generate",
+  "mise run //packages/client:generate",
+]
+
+[tasks."lint:go"]
+description = "Lint Go"
+run = "golangci-lint run ./..."
+
+[tasks."lint:pinact"]
+description = "Check GitHub Actions pins without the GitHub API"
+run = "pinact run --fix=false --no-api"
 
 [tasks.lint]
-description = "Lint Go, protobuf, and TypeScript"
-run = "bash scripts/lint.sh"
-
-[tasks.test]
-description = "Run Go and TypeScript tests"
-run = "bash scripts/test.sh"
-
-[tasks.build]
-description = "Build Go binaries and frontend apps"
-run = "bash scripts/build.sh"
+description = "Run every lint task in the monorepo"
+depends = ["//:lint:*", "//...:lint:*"]
 
 [tasks.up]
 description = "Start local Postgres, OpenSearch, and Floci"
@@ -40,9 +67,9 @@ run = "docker compose up -d"
 description = "Stop the local stack"
 run = "docker compose down"
 
-[tasks.migrate]
-description = "Apply database migrations"
-run = "dbmate --migrations-dir backend/db/migrations --no-dump-schema up"
+[tasks.e2e]
+description = "Hit the local gateways with the seeded API keys"
+run = "go test -tags e2e ./e2e -count=1"
 
 [tasks.pinact]
 description = "Pin GitHub Actions in workflow files"
@@ -51,7 +78,3 @@ run = "pinact run"
 [tasks.pinact-check]
 description = "Check that GitHub Actions are pinned"
 run = "pinact run --check"
-
-[tasks.seed]
-description = "Seed local tenants, keys, and a console user membership"
-run = "go run ./backend/cmd/seed"
