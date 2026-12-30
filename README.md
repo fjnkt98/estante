@@ -2,6 +2,8 @@
 
 estante は EC 向けのマルチテナント SaaS です。店舗が商品データを投入すると、検索、レコメンド、レビューを提供します。位置づけは Google Retail Search に近いです。趣味プロジェクトで、本番の AWS を想定しつつ、手元では AWS エミュレータに対して開発します。
 
+合意したドメインモデルは [docs/domain.md](docs/domain.md) です。コード、proto、マイグレーションは初期スキャフォールドのままです。
+
 ## できること（初期スライス）
 
 - 標準ゲートウェイ経由で商品を作成し、取得する
@@ -12,7 +14,7 @@ estante は EC 向けのマルチテナント SaaS です。店舗が商品デ�
 - デモページのウィジェットが公開キーで商品を検索する
 - 商品作成が outbox 経由でワーカーに届き、OpenSearch に載る
 
-検索の本実装、レビュー、レコメンドは後続です。
+初期スライスの商品は SKU、名前、価格を 1 行に持ちます。合意した catalog は Product と Variant です。検索の本実装、レビュー、レコメンドは後続です。
 
 ## クイックスタート
 
@@ -42,7 +44,7 @@ mise run //apps/demo:dev
 
 標準ゲートウェイは `http://localhost:8080`、Acme ゲートウェイは `http://localhost:8081` です。コンソールは `http://localhost:5173`、デモは `http://localhost:5174` です。コンソールの初期ユーザーは `owner@example.com` / `EstanteLocal1!` です。
 
-商品作成の例です。
+商品作成の例です。この JSON は初期スライスの形です。
 
 ```bash
 curl -sS -H 'Authorization: Bearer est_acme_local_secret_key' \
@@ -53,4 +55,4 @@ curl -sS -H 'Authorization: Bearer est_acme_local_secret_key' \
 
 手元の確認は `mise run e2e` です。トレースを見る場合は `docker compose --profile otel up -d` のあと、各プロセスに `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318` を渡します。Jaeger UI は `http://localhost:16686` です。
 
-詳細は [docs/](docs/) を読んでください。環境変数とタスクの約束は [docs/conventions.md](docs/conventions.md) です。
+詳細は [docs/](docs/) を読んでください。ドメインは [docs/domain.md](docs/domain.md)、実行時構成は [docs/architecture.md](docs/architecture.md)、環境変数とタスクの約束は [docs/conventions.md](docs/conventions.md) です。
