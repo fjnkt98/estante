@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package estante.console.v1;
+
+import "google/api/annotations.proto";
+
+option go_package = "github.com/fjnkt98/estante/api/gen/go/estante/console/v1;consolev1";
+
+service ConsoleService {
+  rpc GetMe(GetMeRequest) returns (GetMeResponse) {
+    option (google.api.http) = {get: "/v1/me"};
+  }
+}
+
+message GetMeRequest {}
+
+message Membership {
+  string tenant_id = 1;
+  string tenant_slug = 2;
+  string tenant_name = 3;
+  string role = 4;
+}
+
+message GetMeResponse {
+  string subject = 1;
+  repeated Membership memberships = 2;
+}

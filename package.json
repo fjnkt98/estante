@@ -1,0 +1,16 @@
+{
+  "name": "estante",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "generate": "pnpm --filter @estante/client generate",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

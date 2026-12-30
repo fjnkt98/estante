@@ -1,0 +1,40 @@
+# 開発の約束
+
+## エージェント
+
+このリポジトリの開発は、既定で pstack を使います。作業の進め方は poteto-mode に従います。
+
+## コミットと PR
+
+- Conventional Commits を使う
+- マージは squash
+- 生成コードはコミットする
+- CI が生成物の差分を落とす
+
+## Go
+
+- モジュールはリポジトリ直下の 1 つ。生成コードを backend と gateways が共有する
+- 層は `domain`、`usecase`、`presentation`、`repository`
+- 層のディレクトリはサブドメインで止める。例は `backend/internal/domain/catalog/*.go`
+- それより深いディレクトリは作らない。分割はファイルで行う
+- パッケージ内のファイル境界は、必要になったら declscope を入れる。今は入れない
+- domain は I/O を持たない。時計と ID は引数で渡す。telemetry も domain に置かない
+- usecase はポートに依存し、単体テストでは偽物を渡す
+
+層の依存は golangci-lint の depguard で見る。ディレクトリの深さは `scripts/check-backend-layout.sh` で見る。
+
+## TypeScript
+
+console も同じ考えを薄く当てる。
+
+- `domain` は入力の正規化と検証だけを持つ
+- `usecase` はリポジトリのポートを受け取る
+- `presentation` は props を描く
+- `repository` は Orval クライアントと OIDC を包む
+- 組み立ては `app` が行う
+
+フロントにサーバと同じ儀式は置かない。画面が小さいうちは、ポートは usecase が必要とする関数の集まりで足りる。境界は dependency-cruiser で見る。Oxlint は境界を見ない。
+
+## 手元の AWS
+
+S3、SQS、Cognito は Floci を使う。エンドポイントは環境変数で切り替える。

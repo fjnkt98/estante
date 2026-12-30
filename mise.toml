@@ -1,0 +1,48 @@
+[tools]
+go = "1.27.5"
+node = "22"
+pnpm = "10"
+buf = "1.76.0"
+sqlc = "1.30.0"
+dbmate = "2.28.0"
+golangci-lint = "2.16.0"
+terraform = "1.14.3"
+"go:google.golang.org/protobuf/cmd/protoc-gen-go" = "latest"
+"go:google.golang.org/grpc/cmd/protoc-gen-go-grpc" = "latest"
+"go:github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway" = "latest"
+"go:github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2" = "latest"
+
+[env]
+_.path = ["{{config_root}}/bin"]
+
+[tasks.generate]
+description = "Generate protobuf, gRPC, gateway, OpenAPI, sqlc, and the Orval client"
+run = "bash scripts/generate.sh"
+
+[tasks.lint]
+description = "Lint Go, protobuf, and TypeScript"
+run = "bash scripts/lint.sh"
+
+[tasks.test]
+description = "Run Go and TypeScript tests"
+run = "bash scripts/test.sh"
+
+[tasks.build]
+description = "Build Go binaries and frontend apps"
+run = "bash scripts/build.sh"
+
+[tasks.up]
+description = "Start local Postgres, OpenSearch, and Floci"
+run = "docker compose up -d"
+
+[tasks.down]
+description = "Stop the local stack"
+run = "docker compose down"
+
+[tasks.migrate]
+description = "Apply database migrations"
+run = "dbmate --migrations-dir backend/db/migrations --no-dump-schema up"
+
+[tasks.seed]
+description = "Seed local tenants, keys, and a console user membership"
+run = "go run ./backend/cmd/seed"
