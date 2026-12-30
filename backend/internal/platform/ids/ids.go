@@ -9,11 +9,7 @@ type Source interface {
 type V7 struct{}
 
 func (V7) New() uuid.UUID {
-	id, err := uuid.NewV7()
-	if err != nil {
-		return uuid.New()
-	}
-	return id
+	return uuid.Must(uuid.NewV7())
 }
 
 type Fixed struct {

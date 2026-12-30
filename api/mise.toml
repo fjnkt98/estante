@@ -1,0 +1,7 @@
+[tasks.generate]
+description = "Generate protobuf, gRPC, gateway, and OpenAPI with buf"
+run = "buf generate"
+
+[tasks."lint:buf"]
+description = "Lint protobuf files"
+run = "buf lint"

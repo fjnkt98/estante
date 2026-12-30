@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/samber/lo"
 )
 
 type Kind string
@@ -73,10 +74,8 @@ var (
 )
 
 func RequireScope(p Principal, scope string) error {
-	for _, s := range p.Scopes {
-		if s == scope || s == "*" {
-			return nil
-		}
+	if lo.Contains(p.Scopes, scope) || lo.Contains(p.Scopes, "*") {
+		return nil
 	}
 	if p.Kind == KindUser {
 		return nil

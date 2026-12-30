@@ -2,7 +2,15 @@ version: "2"
 linters:
   enable:
     - depguard
+    - forbidigo
   settings:
+    forbidigo:
+      forbid:
+        - pattern: ^os\.Getenv$
+          msg: read environment variables through urfave/cli flags
+        - pattern: ^os\.LookupEnv$
+          msg: read environment variables through urfave/cli flags
+      analyze-types: true
     depguard:
       rules:
         catalog-domain:

@@ -3,8 +3,10 @@ package console
 import (
 	"context"
 
+	"github.com/fjnkt98/estante/backend/internal/db"
 	consoledomain "github.com/fjnkt98/estante/backend/internal/domain/console"
 	"github.com/fjnkt98/estante/backend/internal/platform/postgres"
+	"github.com/samber/lo"
 )
 
 type Memberships struct {
@@ -20,14 +22,12 @@ func (r *Memberships) ListBySubject(ctx context.Context, subject string) ([]cons
 	if err != nil {
 		return nil, err
 	}
-	out := make([]consoledomain.Membership, 0, len(rows))
-	for _, row := range rows {
-		out = append(out, consoledomain.Membership{
+	return lo.Map(rows, func(row db.ListMembershipsBySubRow, _ int) consoledomain.Membership {
+		return consoledomain.Membership{
 			TenantID:   postgres.FromUUID(row.TenantID),
 			TenantSlug: row.Slug,
 			TenantName: row.Name,
 			Role:       row.Role,
-		})
-	}
-	return out, nil
+		}
+	}), nil
 }

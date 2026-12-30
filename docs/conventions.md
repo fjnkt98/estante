@@ -4,6 +4,26 @@
 
 このリポジトリの開発は、既定で pstack を使います。作業の進め方は poteto-mode に従います。
 
+## タスク
+
+- コマンドは mise のタスクに書く
+- シェルスクリプトは置かない。既存ツール、Go のテスト、短いインラインのコマンドで足りる
+- ルートの `mise.toml` は monorepo root。道具と環境変数はルートだけが持つ
+- サブディレクトリの `mise.toml` にはタスクだけを書く
+- 生成は `mise run generate`。`//api:generate`、`//backend:generate`、`//packages/client:generate` の順に走る
+- proto の生成は `buf generate`。プラグインは BSR の remote plugin で、版は `api/buf.gen.yaml` に固定する
+- lint は道具ごとに `lint:<tool>`。まとめて走らせるときは `mise run '//:lint:*' ::: '//...:lint:*'`
+- 手元のプロセスは `mise run //backend:api` のようにタスクから起動する
+
+## 環境変数
+
+- 開発とテストの環境変数は mise だけが持つ。`.env` は使わない
+- アプリは urfave/cli の flag 経由でプロセスの環境変数を読む
+- 手元の固定値は、ルートの `mise.toml` の `[env]` に書く
+- Terraform のあとで決まる Cognito の ID とキュー URL、それに個人の上書きは、コミットしないルートの `mise.local.toml` に書く
+- `mise.local.toml` は `mise run //backend:local-env` が書く
+- 本物の秘密はコミットしない。CI だけの値、たとえば `GITHUB_TOKEN` は workflow に置く
+
 ## コミットと PR
 
 - Conventional Commits を使う
@@ -15,7 +35,7 @@
 - `pull_request_target` は使わない。信頼できないコードを、書き込み権限のある token で動かしてしまう
 - workflow の action は pinact で SHA に固定する。確認は `mise run pinact-check`
 - CI の pinact には既定の `GITHUB_TOKEN` だけを渡す。匿名の API 制限で落とさない
-- `scripts/lint.sh` の pinact は `--no-api` で、SHA と version comment だけを見る
+- `lint:pinact` は `--no-api` で、SHA と version comment だけを見る
 
 ## Go
 
@@ -25,9 +45,17 @@
 - それより深いディレクトリは作らない。分割はファイルで行う
 - パッケージ内のファイル境界は、必要になったら declscope を入れる。今は入れない
 - domain は I/O を持たない。時計と ID は引数で渡す。telemetry も domain に置かない
+- ID は UUIDv7 だけを使う。`uuid.New()` の v4 には落とさない
 - usecase はポートに依存し、単体テストでは偽物を渡す
+- テストの判定は testify の `require` と `assert` を使う
+- slice、map、検索の処理は、短くなるときに `github.com/samber/lo` を使う
+- domain でも lo を使ってよい。副作用や非決定的な helper は domain に置かない
+- Go のコマンドは urfave/cli v3 で書く
+- 環境変数は flag の `Sources: cli.EnvVars(...)` から読む。アプリコードで `os.Getenv` と `os.LookupEnv` は使わない
+- AWS SDK と OpenTelemetry には、読んだ値を明示して渡す
+- `LoadDefaultConfig` は資格情報が空のとき、共有設定ファイルと IMDS をまだ見る。そこは SDK の既定動作として残す
 
-層の依存は golangci-lint の depguard で見る。ディレクトリの深さは `scripts/check-backend-layout.sh` で見る。
+層の依存は golangci-lint の depguard で見る。ディレクトリの深さは `//backend:lint:layout` で見る。`os.Getenv` は forbidigo で落とす。
 
 ## TypeScript
 

@@ -10,6 +10,7 @@ import (
 	"github.com/fjnkt98/estante/observability"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
+	"github.com/samber/lo"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
@@ -90,13 +91,8 @@ func Annotator(_ context.Context, r *http.Request) metadata.MD {
 }
 
 func SplitCSV(v string) []string {
-	parts := strings.Split(v, ",")
-	out := make([]string, 0, len(parts))
-	for _, p := range parts {
+	return lo.FilterMap(strings.Split(v, ","), func(p string, _ int) (string, bool) {
 		p = strings.TrimSpace(p)
-		if p != "" {
-			out = append(out, p)
-		}
-	}
-	return out
+		return p, p != ""
+	})
 }

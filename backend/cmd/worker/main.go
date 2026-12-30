@@ -18,35 +18,50 @@ import (
 	outboxusecase "github.com/fjnkt98/estante/backend/internal/usecase/outbox"
 	"github.com/fjnkt98/estante/observability"
 	"github.com/google/uuid"
+	"github.com/urfave/cli/v3"
 )
 
 func main() {
-	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	shutdown, err := observability.Setup(context.Background(), "estante-worker")
-	if err != nil {
-		log.Error("telemetry", "err", err)
+	cmd := &cli.Command{
+		Name:   "worker",
+		Usage:  "run the outbox worker",
+		Flags:  append(append(config.WorkerFlags(), config.AWSCredentialFlags()...), observability.Flags()...),
+		Action: run,
+	}
+	if err := cmd.Run(context.Background(), os.Args); err != nil {
+		slog.New(slog.NewJSONHandler(os.Stdout, nil)).Error("worker", "err", err)
 		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, cmd *cli.Command) error {
+	log := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	shutdown, err := observability.Setup(ctx, "estante-worker", observability.Load(cmd))
+	if err != nil {
+		return err
 	}
 	defer func() { _ = shutdown(context.Background()) }()
-	cfg, err := config.LoadWorker()
+	cfg, err := config.LoadWorker(cmd)
 	if err != nil {
-		log.Error("config", "err", err)
-		os.Exit(1)
+		return err
 	}
-	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	ctx, stop := signal.NotifyContext(ctx, syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
 	db, err := postgres.Open(ctx, cfg.DatabaseURL)
 	if err != nil {
-		log.Error("database", "err", err)
-		os.Exit(1)
+		return err
 	}
 	defer db.Close()
 
-	awsCfg, err := awsx.Load(ctx, cfg.AWSRegion, cfg.AWSEndpoint)
+	awsCfg, err := awsx.Load(ctx, awsx.Options{
+		Region:          cfg.AWSRegion,
+		Endpoint:        cfg.AWSEndpoint,
+		AccessKeyID:     cmd.String("aws-access-key-id"),
+		SecretAccessKey: cmd.String("aws-secret-access-key"),
+	})
 	if err != nil {
-		log.Error("aws", "err", err)
-		os.Exit(1)
+		return err
 	}
 	sqsClient := sqs.NewFromConfig(awsCfg)
 	publisher := outboxrepository.NewSQSPublisher(sqsClient, cfg.QueueURL)
@@ -63,7 +78,7 @@ func main() {
 	for {
 		select {
 		case <-ctx.Done():
-			return
+			return nil
 		case <-ticker.C:
 			if _, err := publish.RunOnce(ctx, 20); err != nil {
 				log.Error("publish outbox", "err", err)

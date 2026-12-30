@@ -1,0 +1,15 @@
+[tasks.dev]
+description = "Run the console Vite app"
+run = "pnpm dev"
+
+[tasks."lint:ts"]
+description = "Lint console TypeScript"
+run = "pnpm lint"
+
+[tasks.test]
+description = "Run console tests"
+run = "pnpm test"
+
+[tasks.build]
+description = "Build the console app"
+run = "pnpm build"

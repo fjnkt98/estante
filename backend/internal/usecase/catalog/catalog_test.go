@@ -2,7 +2,6 @@ package catalog
 
 import (
 	"context"
-	"errors"
 	"testing"
 	"time"
 
@@ -10,6 +9,9 @@ import (
 	"github.com/fjnkt98/estante/backend/internal/platform/clock"
 	"github.com/fjnkt98/estante/backend/internal/platform/ids"
 	"github.com/google/uuid"
+	"github.com/samber/lo"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 type fakeRepo struct {
@@ -41,16 +43,13 @@ func (f *fakeRepo) Get(_ context.Context, tenantID, id uuid.UUID) (catalogdomain
 }
 
 func (f *fakeRepo) List(_ context.Context, tenantID uuid.UUID, limit int32) ([]catalogdomain.Product, error) {
-	var out []catalogdomain.Product
-	for _, p := range f.saved {
-		if p.TenantID == tenantID {
-			out = append(out, p)
-		}
-		if int32(len(out)) == limit {
-			break
-		}
+	matched := lo.Filter(f.saved, func(p catalogdomain.Product, _ int) bool {
+		return p.TenantID == tenantID
+	})
+	if int32(len(matched)) > limit {
+		matched = matched[:limit]
 	}
-	return out, nil
+	return matched, nil
 }
 
 type seqIDs struct {
@@ -79,18 +78,11 @@ func TestCreateProductPersistsProductAndEvent(t *testing.T) {
 		PriceCents: 500,
 		Currency:   "JPY",
 	})
-	if err != nil {
-		t.Fatalf("CreateProduct: %v", err)
-	}
-	if got.ID != productID {
-		t.Fatalf("id = %s", got.ID)
-	}
-	if len(repo.saved) != 1 || len(repo.events) != 1 {
-		t.Fatalf("saved=%d events=%d", len(repo.saved), len(repo.events))
-	}
-	if repo.events[0].Type != "product.created" {
-		t.Fatalf("event type = %s", repo.events[0].Type)
-	}
+	require.NoError(t, err)
+	assert.Equal(t, productID, got.ID)
+	require.Len(t, repo.saved, 1)
+	require.Len(t, repo.events, 1)
+	assert.Equal(t, "product.created", repo.events[0].Type)
 }
 
 func TestCreateProductDoesNotSaveInvalidInput(t *testing.T) {
@@ -103,12 +95,8 @@ func TestCreateProductDoesNotSaveInvalidInput(t *testing.T) {
 		PriceCents: 500,
 		Currency:   "JPY",
 	})
-	if !errors.Is(err, catalogdomain.ErrInvalidSKU) {
-		t.Fatalf("err = %v", err)
-	}
-	if len(repo.saved) != 0 {
-		t.Fatalf("saved invalid product")
-	}
+	require.ErrorIs(t, err, catalogdomain.ErrInvalidSKU)
+	assert.Empty(t, repo.saved)
 }
 
 func TestGetProductHidesOtherTenant(t *testing.T) {
@@ -118,13 +106,10 @@ func TestGetProductHidesOtherTenant(t *testing.T) {
 	tenantA := uuid.MustParse("0193e8a0-0000-7000-8000-0000000000aa")
 	tenantB := uuid.MustParse("0193e8a0-0000-7000-8000-0000000000bb")
 	uc := New(repo, clock.Fixed{T: time.Date(2026, 12, 30, 15, 0, 0, 0, time.UTC)}, &seqIDs{ids: []uuid.UUID{productID, eventID}})
-	if _, err := uc.CreateProduct(context.Background(), CreateProductCommand{
+	_, err := uc.CreateProduct(context.Background(), CreateProductCommand{
 		TenantID: tenantA, SKU: "sku-1", Name: "shelf", PriceCents: 1, Currency: "JPY",
-	}); err != nil {
-		t.Fatal(err)
-	}
-	_, err := uc.GetProduct(context.Background(), tenantB, productID)
-	if !errors.Is(err, ErrNotFound) {
-		t.Fatalf("err = %v", err)
-	}
+	})
+	require.NoError(t, err)
+	_, err = uc.GetProduct(context.Background(), tenantB, productID)
+	require.ErrorIs(t, err, ErrNotFound)
 }

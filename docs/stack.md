@@ -47,7 +47,7 @@ LocalStack は 2026 年 3 月以降トークンが必要なので使いません
 
 ## 開発道具
 
-- mise でツールとタスク
+- mise の monorepo でツール、タスク、開発用の環境変数
 - Terraform
 - GitHub Actions
 - Renovate

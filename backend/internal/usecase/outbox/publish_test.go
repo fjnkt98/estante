@@ -6,6 +6,8 @@ import (
 
 	outboxdomain "github.com/fjnkt98/estante/backend/internal/domain/outbox"
 	"github.com/google/uuid"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 type fakeStore struct {
@@ -36,10 +38,9 @@ func TestRunOncePublishesThenMarks(t *testing.T) {
 	store := &fakeStore{records: []outboxdomain.Record{{ID: id, EventType: "product.created"}}}
 	pub := &fakePublisher{}
 	n, err := NewPublishPending(store, pub).RunOnce(context.Background(), 10)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if n != 1 || len(pub.got) != 1 || len(store.published) != 1 || store.published[0] != id {
-		t.Fatalf("n=%d published=%v marked=%v", n, pub.got, store.published)
-	}
+	require.NoError(t, err)
+	assert.Equal(t, 1, n)
+	require.Len(t, pub.got, 1)
+	require.Len(t, store.published, 1)
+	assert.Equal(t, id, store.published[0])
 }

@@ -9,6 +9,7 @@ import (
 	"github.com/fjnkt98/estante/backend/internal/platform/auth"
 	searchusecase "github.com/fjnkt98/estante/backend/internal/usecase/search"
 	"github.com/google/uuid"
+	"github.com/samber/lo"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -38,10 +39,9 @@ func (s *SearchServer) SearchProducts(ctx context.Context, req *searchv1.SearchP
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "search: %v", err)
 	}
-	out := make([]*catalogv1.Product, 0, len(products))
-	for _, product := range products {
-		out = append(out, toProto(product))
-	}
+	out := lo.Map(products, func(product catalogdomain.Product, _ int) *catalogv1.Product {
+		return toProto(product)
+	})
 	return &searchv1.SearchProductsResponse{Products: out}, nil
 }
 

@@ -32,6 +32,8 @@ go.work.sum
 .env
 .env.local
 .env.*.local
+mise.local.toml
+mise.*.local.toml
 
 # Editor/IDE
 # .idea/

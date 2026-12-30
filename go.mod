@@ -8,12 +8,17 @@ require (
 	github.com/MicahParks/keyfunc/v3 v3.9.2
 	github.com/aws/aws-sdk-go-v2 v1.51.4
 	github.com/aws/aws-sdk-go-v2/config v1.34.5
+	github.com/aws/aws-sdk-go-v2/credentials v1.22.5
+	github.com/aws/aws-sdk-go-v2/service/cognitoidentityprovider v1.83.2
 	github.com/aws/aws-sdk-go-v2/service/sqs v1.55.5
 	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/google/uuid v1.6.0
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.35.0
 	github.com/jackc/pgx/v5 v5.14.1
 	github.com/labstack/echo/v5 v5.5.0
+	github.com/samber/lo v1.53.0
+	github.com/stretchr/testify v1.12.1
+	github.com/urfave/cli/v3 v3.17.1
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.73.0
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.73.0
 	go.opentelemetry.io/otel v1.48.0
@@ -30,7 +35,6 @@ require (
 	cel.dev/expr v0.25.3 // indirect
 	github.com/MicahParks/jwkset v0.11.4 // indirect
 	github.com/antlr4-go/antlr/v4 v4.13.1 // indirect
-	github.com/aws/aws-sdk-go-v2/credentials v1.22.5 // indirect
 	github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.19 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.22 // indirect
 	github.com/aws/aws-sdk-go-v2/internal/endpoints/v2 v2.8.22 // indirect

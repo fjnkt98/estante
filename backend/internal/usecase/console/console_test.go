@@ -6,6 +6,8 @@ import (
 
 	consoledomain "github.com/fjnkt98/estante/backend/internal/domain/console"
 	"github.com/google/uuid"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 type fakeRepo struct {
@@ -27,10 +29,8 @@ func TestGetMeReturnsMemberships(t *testing.T) {
 		Role:       "owner",
 	}}})
 	got, err := uc.GetMe(context.Background(), "user-1")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got.Subject != "user-1" || len(got.Memberships) != 1 || got.Memberships[0].TenantSlug != "acme" {
-		t.Fatalf("got %#v", got)
-	}
+	require.NoError(t, err)
+	assert.Equal(t, "user-1", got.Subject)
+	require.Len(t, got.Memberships, 1)
+	assert.Equal(t, "acme", got.Memberships[0].TenantSlug)
 }

@@ -1,0 +1,40 @@
+[tasks.generate]
+description = "Generate sqlc Go from SQL"
+run = "sqlc generate -f sqlc.yaml"
+
+[tasks."lint:layout"]
+description = "Check backend layer directory depth"
+run = "go test . -count=1 -run '^TestInternalLayout$'"
+
+[tasks.test]
+description = "Run backend Go tests"
+run = "go test ./..."
+
+[tasks.build]
+description = "Build backend binaries"
+run = [
+  "mkdir -p {{env.MISE_MONOREPO_ROOT}}/bin",
+  "go build -o {{env.MISE_MONOREPO_ROOT}}/bin/api ./cmd/api",
+  "go build -o {{env.MISE_MONOREPO_ROOT}}/bin/worker ./cmd/worker",
+  "go build -o {{env.MISE_MONOREPO_ROOT}}/bin/seed ./cmd/seed",
+]
+
+[tasks.migrate]
+description = "Apply database migrations"
+run = "dbmate --url postgres://postgres:postgres@localhost:5432/estante?sslmode=disable --migrations-dir db/migrations --no-dump-schema up"
+
+[tasks."local-env"]
+description = "Write Terraform outputs into mise.local.toml"
+run = "go run ./cmd/localenv"
+
+[tasks.seed]
+description = "Seed local tenants, keys, and a console user membership"
+run = "go run ./cmd/seed"
+
+[tasks.api]
+description = "Run the backend gRPC API"
+run = "go run ./cmd/api"
+
+[tasks.worker]
+description = "Run the outbox worker"
+run = "go run ./cmd/worker"

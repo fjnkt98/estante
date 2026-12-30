@@ -1,21 +1,20 @@
 version: v2
 plugins:
-  - local: protoc-gen-go
+  - remote: buf.build/protocolbuffers/go:v1.36.12
     out: gen/go
     opt:
       - paths=source_relative
-  - local: protoc-gen-go-grpc
+  - remote: buf.build/grpc/go:v1.6.2
     out: gen/go
     opt:
       - paths=source_relative
-  - local: protoc-gen-grpc-gateway
+  - remote: buf.build/grpc-ecosystem/gateway:v2.35.0
     out: gen/go
     opt:
       - paths=source_relative
       - generate_unbound_methods=true
-  - local: protoc-gen-openapiv2
+  - remote: buf.build/grpc-ecosystem/openapiv2:v2.35.0
     out: gen/openapi
-    strategy: all
     opt:
       - allow_merge=true
       - merge_file_name=estante

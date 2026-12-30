@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestBillableDefaultsToSuccessfulRequests(t *testing.T) {
@@ -15,13 +16,9 @@ func TestBillableDefaultsToSuccessfulRequests(t *testing.T) {
 		"OK",
 		time.Date(2026, 12, 30, 17, 0, 0, 0, time.UTC),
 	)
-	if !Billable(event, DefaultPolicy()) {
-		t.Fatal("successful request should be billable")
-	}
+	assert.True(t, Billable(event, DefaultPolicy()))
 	event.Status = "InvalidArgument"
-	if Billable(event, DefaultPolicy()) {
-		t.Fatal("failed request should not be billable by default")
-	}
+	assert.False(t, Billable(event, DefaultPolicy()))
 }
 
 func TestBillablePolicyCanIncludeFailures(t *testing.T) {
@@ -32,15 +29,11 @@ func TestBillablePolicyCanIncludeFailures(t *testing.T) {
 		"NotFound",
 		time.Date(2026, 12, 30, 17, 0, 0, 0, time.UTC),
 	)
-	if !Billable(event, Policy{BillSuccessfulOnly: false}) {
-		t.Fatal("policy should be able to bill failed requests")
-	}
+	assert.True(t, Billable(event, Policy{BillSuccessfulOnly: false}))
 }
 
 func TestWindowStartTruncatesToHour(t *testing.T) {
 	got := WindowStart(time.Date(2026, 12, 30, 17, 42, 9, 0, time.UTC), time.Hour)
 	want := time.Date(2026, 12, 30, 17, 0, 0, 0, time.UTC)
-	if !got.Equal(want) {
-		t.Fatalf("got %v", got)
-	}
+	assert.True(t, got.Equal(want))
 }
