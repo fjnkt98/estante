@@ -26,8 +26,8 @@ func (s *TenancyServer) GetMe(ctx context.Context, _ *tenancyv1.GetMeRequest) (*
 	if err != nil {
 		return nil, status.Error(codes.Unauthenticated, "unauthenticated")
 	}
-	if p.Kind != auth.KindUser {
-		return nil, status.Error(codes.PermissionDenied, "console users only")
+	if err := auth.Allow(p, auth.ActionTenancyGetMe); err != nil {
+		return nil, status.Error(codes.PermissionDenied, err.Error())
 	}
 	me, err := s.uc.GetMe(ctx, p.Subject)
 	if err != nil {

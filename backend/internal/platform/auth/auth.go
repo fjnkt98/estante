@@ -5,11 +5,9 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/samber/lo"
 )
 
 type Kind string
@@ -72,27 +70,3 @@ var (
 	ErrUnauthenticated  = errors.New("unauthenticated")
 	ErrPermissionDenied = errors.New("permission denied")
 )
-
-func RequireScope(p Principal, scope string) error {
-	if lo.Contains(p.Scopes, scope) || lo.Contains(p.Scopes, "*") {
-		return nil
-	}
-	if p.Kind == KindUser {
-		return nil
-	}
-	return fmt.Errorf("%w: missing scope %s", ErrPermissionDenied, scope)
-}
-
-func RequireWrite(p Principal) error {
-	if p.Kind == KindPublicKey {
-		return fmt.Errorf("%w: public keys are read-only", ErrPermissionDenied)
-	}
-	return RequireScope(p, "catalog:write")
-}
-
-func RequireRead(p Principal) error {
-	if err := RequireScope(p, "catalog:read"); err == nil {
-		return nil
-	}
-	return RequireScope(p, "catalog:write")
-}

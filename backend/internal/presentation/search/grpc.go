@@ -29,7 +29,7 @@ func (s *SearchServer) SearchProducts(ctx context.Context, req *searchv1.SearchP
 	if err != nil {
 		return nil, status.Error(codes.Unauthenticated, "unauthenticated")
 	}
-	if err := auth.RequireRead(p); err != nil {
+	if err := auth.Allow(p, auth.ActionSearch); err != nil {
 		return nil, status.Error(codes.PermissionDenied, err.Error())
 	}
 	if p.TenantID == uuid.Nil {
