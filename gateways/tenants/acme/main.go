@@ -2,7 +2,8 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"log/slog"
 	"net/http"
 	"os"
@@ -64,7 +65,7 @@ func run(ctx context.Context, cmd *cli.Command) error {
 	e.GET("/healthz", func(c *echo.Context) error { return c.String(http.StatusOK, "ok") })
 	e.POST("/items", func(c *echo.Context) error {
 		var body createItemRequest
-		if err := json.NewDecoder(c.Request().Body).Decode(&body); err != nil {
+		if err := json.UnmarshalDecode(jsontext.NewDecoder(c.Request().Body), &body); err != nil {
 			return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid json"})
 		}
 		ctx := gateway.ForwardCredentials(c.Request().Context(), c.Request(), cfg.GatewayToken)

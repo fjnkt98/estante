@@ -4,7 +4,8 @@ package e2e
 
 import (
 	"bytes"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"io"
 	"net/http"
 	"testing"
@@ -21,7 +22,7 @@ func TestLocalGateways(t *testing.T) {
 	var created struct {
 		ID string `json:"id"`
 	}
-	require.NoError(t, json.NewDecoder(createRes.Body).Decode(&created))
+	require.NoError(t, json.UnmarshalDecode(jsontext.NewDecoder(createRes.Body), &created))
 	require.NotEmpty(t, created.ID)
 
 	getRes := do(t, http.MethodGet, "http://localhost:8080/v1/products/"+created.ID, "est_acme_local_secret_key", nil)

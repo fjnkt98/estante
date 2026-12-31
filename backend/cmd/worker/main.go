@@ -2,7 +2,8 @@ package main
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"log/slog"
 	"os"
 	"os/signal"
@@ -99,12 +100,12 @@ func poll(ctx context.Context, client *sqs.Client, queueURL string, consume *out
 	}
 	for _, msg := range out.Messages {
 		var body struct {
-			ID            string          `json:"id"`
-			TenantID      string          `json:"tenantId"`
-			AggregateType string          `json:"aggregateType"`
-			AggregateID   string          `json:"aggregateId"`
-			EventType     string          `json:"eventType"`
-			Payload       json.RawMessage `json:"payload"`
+			ID            string         `json:"id"`
+			TenantID      string         `json:"tenantId"`
+			AggregateType string         `json:"aggregateType"`
+			AggregateID   string         `json:"aggregateId"`
+			EventType     string         `json:"eventType"`
+			Payload       jsontext.Value `json:"payload"`
 		}
 		if err := json.Unmarshal([]byte(*msg.Body), &body); err != nil {
 			return err

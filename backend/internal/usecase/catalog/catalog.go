@@ -2,7 +2,8 @@ package catalog
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"fmt"
 
@@ -57,7 +58,7 @@ func (c *Catalog) CreateProduct(ctx context.Context, cmd CreateProductCommand) (
 		"name":       product.Name,
 		"priceCents": product.PriceCents,
 		"currency":   product.Currency,
-	})
+	}, json.Deterministic(true), jsontext.EscapeForHTML(true), jsontext.EscapeForJS(true))
 	if err != nil {
 		return catalogdomain.Product{}, err
 	}
