@@ -51,8 +51,8 @@ func run(ctx context.Context, cmd *cli.Command) error {
 	}
 	defer func() { _ = shutdown(context.Background()) }()
 	cfg := gateway.LoadConfig(cmd)
-	if cfg.GatewayToken == "" {
-		return fmt.Errorf("ESTANTE_GATEWAY_TOKEN is required")
+	if cfg.TenantID == "" {
+		return fmt.Errorf("ESTANTE_TENANT_ID is required")
 	}
 	conn, err := gateway.Dial(cfg.BackendAddr)
 	if err != nil {
@@ -68,7 +68,7 @@ func run(ctx context.Context, cmd *cli.Command) error {
 		if err := json.UnmarshalDecode(jsontext.NewDecoder(c.Request().Body), &body); err != nil {
 			return c.JSON(http.StatusBadRequest, map[string]string{"error": "invalid json"})
 		}
-		ctx := gateway.ForwardCredentials(c.Request().Context(), c.Request(), cfg.GatewayToken)
+		ctx := gateway.ForwardCredentials(c.Request().Context(), c.Request(), cfg.TenantID)
 		product, err := client.CreateProduct(ctx, &catalogv1.CreateProductRequest{
 			Sku:        body.ItemCode,
 			Name:       body.Title,
@@ -81,7 +81,7 @@ func run(ctx context.Context, cmd *cli.Command) error {
 		return c.JSON(http.StatusOK, itemResponse{ID: product.GetId(), ItemCode: product.GetSku(), Title: product.GetName(), Yen: product.GetPriceCents()})
 	})
 	e.GET("/items/:id", func(c *echo.Context) error {
-		ctx := gateway.ForwardCredentials(c.Request().Context(), c.Request(), cfg.GatewayToken)
+		ctx := gateway.ForwardCredentials(c.Request().Context(), c.Request(), cfg.TenantID)
 		product, err := client.GetProduct(ctx, &catalogv1.GetProductRequest{Id: c.Param("id")})
 		if err != nil {
 			return writeGRPCError(c, err)

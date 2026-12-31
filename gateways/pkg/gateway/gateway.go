@@ -20,7 +20,6 @@ import (
 type Options struct {
 	BackendAddr  string
 	AllowOrigins []string
-	GatewayToken string
 	Logger       *slog.Logger
 }
 
@@ -53,7 +52,7 @@ func NewEcho(opts Options) *echo.Echo {
 	return e
 }
 
-func ForwardCredentials(ctx context.Context, r *http.Request, gatewayToken string) context.Context {
+func ForwardCredentials(ctx context.Context, r *http.Request, tenantID string) context.Context {
 	md := metadata.MD{}
 	if v := r.Header.Get("Authorization"); v != "" {
 		md.Set("authorization", v)
@@ -67,8 +66,8 @@ func ForwardCredentials(ctx context.Context, r *http.Request, gatewayToken strin
 	if v := r.Header.Get("X-Estante-Tenant-Id"); v != "" {
 		md.Set("x-estante-tenant-id", v)
 	}
-	if gatewayToken != "" {
-		md.Set("x-estante-gateway-token", gatewayToken)
+	if tenantID != "" {
+		md.Set("x-estante-gateway-tenant-id", tenantID)
 	}
 	return metadata.NewOutgoingContext(ctx, md)
 }

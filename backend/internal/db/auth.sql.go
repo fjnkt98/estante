@@ -33,26 +33,6 @@ func (q *Queries) GetAPIKeyByHash(ctx context.Context, keyHash string) (ApiKey, 
 	return i, err
 }
 
-const getGatewayTokenByHash = `-- name: GetGatewayTokenByHash :one
-SELECT id, tenant_id, name, token_hash, created_at, revoked_at
-FROM gateway_tokens
-WHERE token_hash = $1
-`
-
-func (q *Queries) GetGatewayTokenByHash(ctx context.Context, tokenHash string) (GatewayToken, error) {
-	row := q.db.QueryRow(ctx, getGatewayTokenByHash, tokenHash)
-	var i GatewayToken
-	err := row.Scan(
-		&i.ID,
-		&i.TenantID,
-		&i.Name,
-		&i.TokenHash,
-		&i.CreatedAt,
-		&i.RevokedAt,
-	)
-	return i, err
-}
-
 const getMembership = `-- name: GetMembership :one
 SELECT tenant_id, user_sub, role
 FROM tenant_members

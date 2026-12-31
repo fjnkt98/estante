@@ -13,13 +13,16 @@
 - CORS
 - リクエストログ
 
+標準ゲートウェイは `x-estante-gateway-tenant-id` を付けません。クライアントが同じヘッダを送っても転送しません。CORS の AllowHeaders にもこのヘッダは入れません。
+
 ## テナントゲートウェイを足す
 
 1. `gateways/tenants/<name>/` を作る
-2. そのテナント用のゲートウェイトークンを DB に登録する
-3. `ESTANTE_GATEWAY_TOKEN` を設定する
-4. 手書きの HTTP 形を 1 RPC に写す
-5. レスポンスも 1 RPC の結果だけを写す
+2. `ESTANTE_TENANT_ID` にそのテナントの UUID を設定する
+3. 手書きの HTTP 形を 1 RPC に写す
+4. レスポンスも 1 RPC の結果だけを写す
+
+カスタムゲートウェイは起動時の `ESTANTE_TENANT_ID` を `x-estante-gateway-tenant-id` として送ります。この値はプロセス設定から取り、HTTP リクエストからは取りません。
 
 Acme の例は `gateways/tenants/acme` です。`POST /items` は `CreateProduct`、`GET /items/{id}` は `GetProduct` です。JSON のキーだけが違います。
 

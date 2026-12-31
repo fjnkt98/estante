@@ -68,7 +68,7 @@ flowchart LR
 
 catalog の Product と Variant は、内部 ID に加えてカタログ内で一意な加盟店の `external_id` を持ちます。加盟店向け API と、behavior が受け取る行動イベントは `external_id` を使います。
 
-Project がデータプレーンの単位です。Catalog、SearchConfig、ReviewPolicy は Project ごとに 1 つです。SynonymGroup と Placement は Project に属します。Placement は 1 つの Project に複数置けます。ApiKey は 1 つの Project に閉じます。
+Project がデータプレーンの単位です。Catalog、SearchConfig、ReviewPolicy は Project ごとに 1 つです。SynonymGroup と Placement は Project に属します。Placement は 1 つの Project に複数置けます。ApiKey は 1 つの Project に閉じます。member は所属する Tenant の全 Project を操作できます。キーの scopes は `catalog:read`、`catalog:write`、`*` です。owner の請求 action は `billing.read` です。Invoice の確定は日次バッチが行い、コンソール操作ではありません。カスタムゲートウェイは 1 Tenant に固定します。固定は起動時の Tenant UUID であり、ゲートウェイトークンは置きません。
 
 ## 現行パッケージとの対応
 
@@ -88,5 +88,3 @@ Project がデータプレーンの単位です。Catalog、SearchConfig、Revie
 - バッチ upsert は全件成功か、件ごとの成否か
 - 画像は URL か、アップロードしたオブジェクトか
 - 価格の単位
-- メンバーは Tenant の全 Project を操作できるか
-- ゲートウェイトークンは tenancy のどこに置くか

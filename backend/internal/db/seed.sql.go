@@ -38,29 +38,6 @@ func (q *Queries) UpsertAPIKey(ctx context.Context, arg UpsertAPIKeyParams) erro
 	return err
 }
 
-const upsertGatewayToken = `-- name: UpsertGatewayToken :exec
-INSERT INTO gateway_tokens (id, tenant_id, name, token_hash)
-VALUES ($1, $2, $3, $4)
-ON CONFLICT (id) DO UPDATE SET token_hash = EXCLUDED.token_hash, revoked_at = NULL
-`
-
-type UpsertGatewayTokenParams struct {
-	ID        pgtype.UUID `json:"id"`
-	TenantID  pgtype.UUID `json:"tenant_id"`
-	Name      string      `json:"name"`
-	TokenHash string      `json:"token_hash"`
-}
-
-func (q *Queries) UpsertGatewayToken(ctx context.Context, arg UpsertGatewayTokenParams) error {
-	_, err := q.db.Exec(ctx, upsertGatewayToken,
-		arg.ID,
-		arg.TenantID,
-		arg.Name,
-		arg.TokenHash,
-	)
-	return err
-}
-
 const upsertMember = `-- name: UpsertMember :exec
 INSERT INTO tenant_members (tenant_id, user_sub, role)
 VALUES ($1, $2, $3)

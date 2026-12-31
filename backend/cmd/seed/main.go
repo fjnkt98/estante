@@ -19,7 +19,6 @@ const (
 	acmeAPIKey  = "est_acme_local_secret_key"
 	otherAPIKey = "est_other_local_secret_key"
 	acmePublic  = "pub_acme_local_widget_key"
-	acmeGateway = "gw_acme_local_gateway_token"
 )
 
 func main() {
@@ -80,19 +79,12 @@ func run(ctx context.Context, cmd *cli.Command) error {
 	}); err != nil {
 		return err
 	}
-	if err := q.UpsertGatewayToken(ctx, db.UpsertGatewayTokenParams{
-		ID: postgres.UUID(uuid.MustParse("0193e8a0-0000-7000-8000-0000000000a3")), TenantID: postgres.UUID(uuid.MustParse(acmeTenant)),
-		Name: "acme-gateway", TokenHash: auth.HashSecret(acmeGateway),
-	}); err != nil {
-		return err
-	}
 
 	fmt.Printf("ACME_TENANT_ID=%s\n", acmeTenant)
 	fmt.Printf("OTHER_TENANT_ID=%s\n", otherTenant)
 	fmt.Printf("ACME_API_KEY=%s\n", acmeAPIKey)
 	fmt.Printf("OTHER_API_KEY=%s\n", otherAPIKey)
 	fmt.Printf("ACME_PUBLIC_KEY=%s\n", acmePublic)
-	fmt.Printf("ACME_GATEWAY_TOKEN=%s\n", acmeGateway)
 	fmt.Printf("CONSOLE_USER_SUB=%s\n", sub)
 	return nil
 }
