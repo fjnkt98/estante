@@ -35,7 +35,7 @@ func (d *DB) Queries() *db.Queries {
 	return d.q
 }
 
-func WithTenant[T any](ctx context.Context, d *DB, tenantID uuid.UUID, fn func(*db.Queries) (T, error)) (T, error) {
+func (d *DB) WithTenant[T any](ctx context.Context, tenantID uuid.UUID, fn func(*db.Queries) (T, error)) (T, error) {
 	var zero T
 	tx, err := d.pool.Begin(ctx)
 	if err != nil {

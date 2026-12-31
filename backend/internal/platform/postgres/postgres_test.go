@@ -18,7 +18,7 @@ func TestWithTenantReturnsCallbackResult(t *testing.T) {
 	database := openTestDB(t)
 	tenantID := insertTenant(t, database)
 
-	got, err := WithTenant(context.Background(), database, tenantID, func(q *db.Queries) (string, error) {
+	got, err := database.WithTenant(context.Background(), tenantID, func(q *db.Queries) (string, error) {
 		if _, err := q.ListProducts(context.Background(), 1); err != nil {
 			return "", err
 		}
@@ -33,7 +33,7 @@ func TestWithTenantCommitsOnSuccess(t *testing.T) {
 	tenantID := insertTenant(t, database)
 	productID := ids.V7{}.New()
 
-	_, err := WithTenant(context.Background(), database, tenantID, func(q *db.Queries) (struct{}, error) {
+	_, err := database.WithTenant(context.Background(), tenantID, func(q *db.Queries) (struct{}, error) {
 		_, err := q.InsertProduct(context.Background(), db.InsertProductParams{
 			ID:         UUID(productID),
 			TenantID:   UUID(tenantID),
@@ -57,7 +57,7 @@ func TestWithTenantRollsBackOnError(t *testing.T) {
 	productID := ids.V7{}.New()
 	boom := errors.New("boom")
 
-	got, err := WithTenant(context.Background(), database, tenantID, func(q *db.Queries) (string, error) {
+	got, err := database.WithTenant(context.Background(), tenantID, func(q *db.Queries) (string, error) {
 		_, err := q.InsertProduct(context.Background(), db.InsertProductParams{
 			ID:         UUID(productID),
 			TenantID:   UUID(tenantID),
@@ -83,14 +83,14 @@ func TestWithTenantHidesOtherTenantRows(t *testing.T) {
 	productA := ids.V7{}.New()
 	productB := ids.V7{}.New()
 
-	_, err := WithTenant(context.Background(), database, tenantA, func(q *db.Queries) (struct{}, error) {
+	_, err := database.WithTenant(context.Background(), tenantA, func(q *db.Queries) (struct{}, error) {
 		_, err := q.InsertProduct(context.Background(), db.InsertProductParams{
 			ID: UUID(productA), TenantID: UUID(tenantA), Sku: "a", Name: "A", PriceCents: 1, Currency: "JPY",
 		})
 		return struct{}{}, err
 	})
 	require.NoError(t, err)
-	_, err = WithTenant(context.Background(), database, tenantB, func(q *db.Queries) (struct{}, error) {
+	_, err = database.WithTenant(context.Background(), tenantB, func(q *db.Queries) (struct{}, error) {
 		_, err := q.InsertProduct(context.Background(), db.InsertProductParams{
 			ID: UUID(productB), TenantID: UUID(tenantB), Sku: "b", Name: "B", PriceCents: 1, Currency: "JPY",
 		})
@@ -98,7 +98,7 @@ func TestWithTenantHidesOtherTenantRows(t *testing.T) {
 	})
 	require.NoError(t, err)
 
-	seen, err := WithTenant(context.Background(), database, tenantA, func(q *db.Queries) ([]uuid.UUID, error) {
+	seen, err := database.WithTenant(context.Background(), tenantA, func(q *db.Queries) ([]uuid.UUID, error) {
 		rows, err := q.ListProducts(context.Background(), 20)
 		if err != nil {
 			return nil, err
@@ -117,7 +117,7 @@ func TestWithTenantSettingDoesNotLeakToPool(t *testing.T) {
 	database := openTestDB(t)
 	tenantID := insertTenant(t, database)
 
-	_, err := WithTenant(context.Background(), database, tenantID, func(q *db.Queries) (struct{}, error) {
+	_, err := database.WithTenant(context.Background(), tenantID, func(q *db.Queries) (struct{}, error) {
 		_, err := q.ListProducts(context.Background(), 1)
 		return struct{}{}, err
 	})
@@ -134,7 +134,7 @@ func TestQueriesWithoutTenantSeesNoProducts(t *testing.T) {
 	tenantID := insertTenant(t, database)
 	productID := ids.V7{}.New()
 
-	_, err := WithTenant(context.Background(), database, tenantID, func(q *db.Queries) (struct{}, error) {
+	_, err := database.WithTenant(context.Background(), tenantID, func(q *db.Queries) (struct{}, error) {
 		_, err := q.InsertProduct(context.Background(), db.InsertProductParams{
 			ID: UUID(productID), TenantID: UUID(tenantID), Sku: "hidden", Name: "hidden", PriceCents: 1, Currency: "JPY",
 		})

@@ -26,7 +26,7 @@ func NewProducts(db *postgres.DB) *Products {
 func (r *Products) SaveCreated(ctx context.Context, product catalogdomain.Product, event catalogdomain.Event) error {
 	ctx, span := observability.Tracer("repository/catalog").Start(ctx, "catalog.save_created")
 	defer span.End()
-	_, err := postgres.WithTenant(ctx, r.db, product.TenantID, func(q *db.Queries) (struct{}, error) {
+	_, err := r.db.WithTenant(ctx, product.TenantID, func(q *db.Queries) (struct{}, error) {
 		if _, err := q.InsertProduct(ctx, db.InsertProductParams{
 			ID:          postgres.UUID(product.ID),
 			TenantID:    postgres.UUID(product.TenantID),
@@ -51,7 +51,7 @@ func (r *Products) SaveCreated(ctx context.Context, product catalogdomain.Produc
 }
 
 func (r *Products) Get(ctx context.Context, tenantID, id uuid.UUID) (catalogdomain.Product, error) {
-	return postgres.WithTenant(ctx, r.db, tenantID, func(q *db.Queries) (catalogdomain.Product, error) {
+	return r.db.WithTenant(ctx, tenantID, func(q *db.Queries) (catalogdomain.Product, error) {
 		row, err := q.GetProduct(ctx, postgres.UUID(id))
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
@@ -64,7 +64,7 @@ func (r *Products) Get(ctx context.Context, tenantID, id uuid.UUID) (catalogdoma
 }
 
 func (r *Products) List(ctx context.Context, tenantID uuid.UUID, limit int32) ([]catalogdomain.Product, error) {
-	return postgres.WithTenant(ctx, r.db, tenantID, func(q *db.Queries) ([]catalogdomain.Product, error) {
+	return r.db.WithTenant(ctx, tenantID, func(q *db.Queries) ([]catalogdomain.Product, error) {
 		rows, err := q.ListProducts(ctx, limit)
 		if err != nil {
 			return nil, err

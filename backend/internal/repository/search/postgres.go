@@ -19,7 +19,7 @@ func NewProducts(db *postgres.DB) *Products {
 }
 
 func (r *Products) Search(ctx context.Context, tenantID uuid.UUID, query string, limit int32) ([]catalogdomain.Product, error) {
-	return postgres.WithTenant(ctx, r.db, tenantID, func(q *db.Queries) ([]catalogdomain.Product, error) {
+	return r.db.WithTenant(ctx, tenantID, func(q *db.Queries) ([]catalogdomain.Product, error) {
 		rows, err := q.SearchProducts(ctx, db.SearchProductsParams{Column1: query, Limit: limit})
 		if err != nil {
 			return nil, err
