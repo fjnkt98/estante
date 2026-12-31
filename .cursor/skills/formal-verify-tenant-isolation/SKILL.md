@@ -18,8 +18,7 @@ This check covers the model and a bounded run of the real code. A pass is not a 
 Rerun this skill when a diff touches any of:
 
 - `backend/internal/platform/postgres/postgres.go` (`WithTenant`, `Queries`)
-- `backend/db/migrations/20261230000001_init.sql` (RLS, policies, grants)
-- `backend/db/init/01-roles.sql` (`estante` vs `estante_worker` / `BYPASSRLS`)
+- `backend/db/migrations/20261230000001_init.sql` (roles, RLS, policies, grants)
 - `backend/db/queries/catalog.sql` (`GetProduct`, `ListProducts`, `SearchProducts`, `InsertProduct`, `InsertOutbox`, `ListUnpublishedOutbox`)
 - `backend/internal/repository/catalog/postgres.go`
 - `backend/internal/repository/search/postgres.go`
