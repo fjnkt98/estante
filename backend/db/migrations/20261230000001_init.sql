@@ -38,15 +38,6 @@ CREATE TABLE public_keys (
     revoked_at TIMESTAMPTZ
 );
 
-CREATE TABLE gateway_tokens (
-    id UUID PRIMARY KEY,
-    tenant_id UUID NOT NULL REFERENCES tenants (id),
-    name TEXT NOT NULL,
-    token_hash TEXT NOT NULL UNIQUE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    revoked_at TIMESTAMPTZ
-);
-
 CREATE TABLE products (
     id UUID PRIMARY KEY,
     tenant_id UUID NOT NULL REFERENCES tenants (id),
@@ -95,7 +86,6 @@ GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO estante_worker;
 -- migrate:down
 DROP TABLE IF EXISTS outbox;
 DROP TABLE IF EXISTS products;
-DROP TABLE IF EXISTS gateway_tokens;
 DROP TABLE IF EXISTS public_keys;
 DROP TABLE IF EXISTS api_keys;
 DROP TABLE IF EXISTS tenant_members;

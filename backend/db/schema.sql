@@ -316,5 +316,4 @@ CREATE POLICY products_tenant_isolation ON public.products USING ((tenant_id = (
 --
 
 INSERT INTO public.schema_migrations (version) VALUES
-    ('20261230000001'),
-    ('20261231000001');
+    ('20261230000001');
