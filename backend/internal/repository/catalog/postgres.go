@@ -26,7 +26,7 @@ func NewProducts(db *postgres.DB) *Products {
 func (r *Products) SaveCreated(ctx context.Context, product catalogdomain.Product, event catalogdomain.Event) error {
 	ctx, span := observability.Tracer("repository/catalog").Start(ctx, "catalog.save_created")
 	defer span.End()
-	return r.db.WithTenant(ctx, product.TenantID, func(q *db.Queries) error {
+	_, err := r.db.WithTenant(ctx, product.TenantID, func(q *db.Queries) (struct{}, error) {
 		if _, err := q.InsertProduct(ctx, db.InsertProductParams{
 			ID:          postgres.UUID(product.ID),
 			TenantID:    postgres.UUID(product.TenantID),
@@ -36,9 +36,9 @@ func (r *Products) SaveCreated(ctx context.Context, product catalogdomain.Produc
 			PriceCents:  product.PriceCents,
 			Currency:    product.Currency,
 		}); err != nil {
-			return err
+			return struct{}{}, err
 		}
-		return q.InsertOutbox(ctx, db.InsertOutboxParams{
+		return struct{}{}, q.InsertOutbox(ctx, db.InsertOutboxParams{
 			ID:            postgres.UUID(event.ID),
 			TenantID:      postgres.UUID(event.TenantID),
 			AggregateType: event.AggregateType,
@@ -47,37 +47,32 @@ func (r *Products) SaveCreated(ctx context.Context, product catalogdomain.Produc
 			Payload:       event.Payload,
 		})
 	})
+	return err
 }
 
 func (r *Products) Get(ctx context.Context, tenantID, id uuid.UUID) (catalogdomain.Product, error) {
-	var out catalogdomain.Product
-	err := r.db.WithTenant(ctx, tenantID, func(q *db.Queries) error {
+	return r.db.WithTenant(ctx, tenantID, func(q *db.Queries) (catalogdomain.Product, error) {
 		row, err := q.GetProduct(ctx, postgres.UUID(id))
 		if err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
-				return catalogusecase.ErrNotFound
+				return catalogdomain.Product{}, catalogusecase.ErrNotFound
 			}
-			return err
+			return catalogdomain.Product{}, err
 		}
-		out = mapProduct(row)
-		return nil
+		return mapProduct(row), nil
 	})
-	return out, err
 }
 
 func (r *Products) List(ctx context.Context, tenantID uuid.UUID, limit int32) ([]catalogdomain.Product, error) {
-	var out []catalogdomain.Product
-	err := r.db.WithTenant(ctx, tenantID, func(q *db.Queries) error {
+	return r.db.WithTenant(ctx, tenantID, func(q *db.Queries) ([]catalogdomain.Product, error) {
 		rows, err := q.ListProducts(ctx, limit)
 		if err != nil {
-			return err
+			return nil, err
 		}
-		out = lo.Map(rows, func(row db.Product, _ int) catalogdomain.Product {
+		return lo.Map(rows, func(row db.Product, _ int) catalogdomain.Product {
 			return mapProduct(row)
-		})
-		return nil
+		}), nil
 	})
-	return out, err
 }
 
 func mapProduct(row db.Product) catalogdomain.Product {

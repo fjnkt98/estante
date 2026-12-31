@@ -19,13 +19,12 @@ func NewProducts(db *postgres.DB) *Products {
 }
 
 func (r *Products) Search(ctx context.Context, tenantID uuid.UUID, query string, limit int32) ([]catalogdomain.Product, error) {
-	var out []catalogdomain.Product
-	err := r.db.WithTenant(ctx, tenantID, func(q *db.Queries) error {
+	return r.db.WithTenant(ctx, tenantID, func(q *db.Queries) ([]catalogdomain.Product, error) {
 		rows, err := q.SearchProducts(ctx, db.SearchProductsParams{Column1: query, Limit: limit})
 		if err != nil {
-			return err
+			return nil, err
 		}
-		out = make([]catalogdomain.Product, 0, len(rows))
+		out := make([]catalogdomain.Product, 0, len(rows))
 		for _, row := range rows {
 			out = append(out, catalogdomain.Product{
 				ID:          postgres.FromUUID(row.ID),
@@ -39,7 +38,6 @@ func (r *Products) Search(ctx context.Context, tenantID uuid.UUID, query string,
 				UpdatedAt:   row.UpdatedAt.Time,
 			})
 		}
-		return nil
+		return out, nil
 	})
-	return out, err
 }

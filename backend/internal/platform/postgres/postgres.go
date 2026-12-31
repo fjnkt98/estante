@@ -35,19 +35,24 @@ func (d *DB) Queries() *db.Queries {
 	return d.q
 }
 
-func (d *DB) WithTenant(ctx context.Context, tenantID uuid.UUID, fn func(*db.Queries) error) error {
+func (d *DB) WithTenant[T any](ctx context.Context, tenantID uuid.UUID, fn func(*db.Queries) (T, error)) (T, error) {
+	var zero T
 	tx, err := d.pool.Begin(ctx)
 	if err != nil {
-		return err
+		return zero, err
 	}
 	defer func() { _ = tx.Rollback(ctx) }()
 	if _, err := tx.Exec(ctx, "SELECT set_config('app.tenant_id', $1, true)", tenantID.String()); err != nil {
-		return fmt.Errorf("set tenant: %w", err)
+		return zero, fmt.Errorf("set tenant: %w", err)
 	}
-	if err := fn(d.q.WithTx(tx)); err != nil {
-		return err
+	result, err := fn(d.q.WithTx(tx))
+	if err != nil {
+		return zero, err
 	}
-	return tx.Commit(ctx)
+	if err := tx.Commit(ctx); err != nil {
+		return zero, err
+	}
+	return result, nil
 }
 
 func UUID(id uuid.UUID) pgtype.UUID {
