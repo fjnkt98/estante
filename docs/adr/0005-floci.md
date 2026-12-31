@@ -6,11 +6,11 @@
 
 ## 背景
 
-S3、SQS、Cognito を手元で動かしたいです。PostgreSQL と OpenSearch は本物のコンテナで足ります。
+S3、SQS、Cognito、SES を手元で動かしたいです。PostgreSQL と OpenSearch は本物のコンテナで足ります。
 
 ## 決定
 
-Floci で S3、SQS、Cognito だけを動かします。エンドポイントは環境変数です。
+Floci で S3、SQS、Cognito、SES を動かします。Cognito の一時コードは SES が送ります。エンドポイントは環境変数です。
 
 ## 捨てた案
 

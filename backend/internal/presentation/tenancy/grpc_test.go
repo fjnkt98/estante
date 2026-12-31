@@ -24,3 +24,28 @@ func TestGetMePermissionDeniedForAPIKey(t *testing.T) {
 	require.Error(t, err)
 	assert.Equal(t, codes.PermissionDenied, status.Code(err))
 }
+
+func TestCreateTenantPermissionDeniedForAPIKey(t *testing.T) {
+	s := NewTenancyServer(nil)
+	ctx := auth.WithPrincipal(context.Background(), auth.Principal{
+		Kind:     auth.KindAPIKey,
+		TenantID: uuid.MustParse("0193e8a0-0000-7000-8000-0000000000aa"),
+		Scopes:   []string{"catalog:read", "catalog:write"},
+	})
+	_, err := s.CreateTenant(ctx, &tenancyv1.CreateTenantRequest{Name: "Acme"})
+	require.Error(t, err)
+	assert.Equal(t, codes.PermissionDenied, status.Code(err))
+}
+
+func TestCreateProjectPermissionDeniedForMember(t *testing.T) {
+	s := NewTenancyServer(nil)
+	ctx := auth.WithPrincipal(context.Background(), auth.Principal{
+		Kind:     auth.KindUser,
+		TenantID: uuid.MustParse("0193e8a0-0000-7000-8000-0000000000aa"),
+		Subject:  "member",
+		Role:     "member",
+	})
+	_, err := s.CreateProject(ctx, &tenancyv1.CreateProjectRequest{Kind: "development", Language: "ja", Currency: "JPY"})
+	require.Error(t, err)
+	assert.Equal(t, codes.PermissionDenied, status.Code(err))
+}

@@ -95,7 +95,7 @@ func run(ctx context.Context, cmd *cli.Command) error {
 	catalogv1.RegisterCatalogServiceServer(server, catalogpresentation.NewCatalogServer(catalogUC))
 	searchUC := searchusecase.New(searchrepository.NewProducts(db))
 	searchv1.RegisterSearchServiceServer(server, searchpresentation.NewSearchServer(searchUC))
-	tenancyUC := tenancyusecase.New(tenancyrepository.NewMemberships(db))
+	tenancyUC := tenancyusecase.New(tenancyrepository.NewMemberships(db), ids.V7{})
 	tenancyv1.RegisterTenancyServiceServer(server, tenancypresentation.NewTenancyServer(tenancyUC))
 	healthpb.RegisterHealthServer(server, health.NewServer())
 	reflection.Register(server)

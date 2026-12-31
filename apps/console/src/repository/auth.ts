@@ -9,7 +9,7 @@ export const userManager = new UserManager({
   client_id: clientId,
   redirect_uri: redirectUri,
   response_type: "code",
-  scope: "openid email profile",
+  scope: "openid",
   automaticSilentRenew: false,
   userStore: new WebStorageStateStore({ store: window.localStorage }),
   metadata: {

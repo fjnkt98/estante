@@ -42,6 +42,15 @@ type Product struct {
 	UpdatedAt   pgtype.Timestamptz `json:"updated_at"`
 }
 
+type Project struct {
+	ID        pgtype.UUID        `json:"id"`
+	TenantID  pgtype.UUID        `json:"tenant_id"`
+	Kind      string             `json:"kind"`
+	Language  string             `json:"language"`
+	Currency  string             `json:"currency"`
+	CreatedAt pgtype.Timestamptz `json:"created_at"`
+}
+
 type PublicKey struct {
 	ID        pgtype.UUID        `json:"id"`
 	TenantID  pgtype.UUID        `json:"tenant_id"`

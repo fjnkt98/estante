@@ -15,7 +15,7 @@
 
 purchase の行動イベントは秘密APIキーが必要です。
 
-コンソールのログインは認可コード + PKCE です。フロントは oidc-client-ts を使います。所属とロールは PostgreSQL に `sub` で持ちます。ロールは `owner`、`admin`、`member` です。Tenant には owner が 1 人以上必要です。member は所属する Tenant の全 Project を操作できます。
+コンソールのログインは認可コード + PKCE です。フロントは oidc-client-ts を使います。要求するスコープは `openid` だけです。Cognito がメールを持ち、estante はメールもパスワードも持ちません。初回と復帰はメールの一時コードです。送信は Amazon SES です。以降のログインはパスキーです。詳細は [onboarding.md](onboarding.md) です。所属とロールは PostgreSQL に `sub` で持ちます。ロールは `owner`、`admin`、`member` です。Tenant には owner が 1 人以上必要です。member は所属する Tenant の全 Project を操作できます。
 
 キーの scopes は `catalog:read`、`catalog:write`、`*` です。owner の請求 action は `billing.read` です。Invoice の確定は日次バッチが行い、コンソール操作ではありません。
 
@@ -25,11 +25,12 @@ purchase の行動イベントは秘密APIキーが必要です。
 
 presentation の RPC は `auth.Allow(principal, action)` を呼びます。拒否は `PermissionDenied` です。ロールやキーのスコープの分岐はハンドラに置きません。後から足す RPC も同じ表を使います。
 
-コンソール利用者はキーのスコープを見ません。以前の `KindUser` によるスコープ bypass は、ロール判定に置き換えました。空または未知のロールは `tenancy.get_me` 以外を拒否します。`tenancy.get_me` は TenantID が無くても、認証済みのコンソール利用者なら許可します。
+コンソール利用者はキーのスコープを見ません。以前の `KindUser` によるスコープ bypass は、ロール判定に置き換えました。空または未知のロールは `tenancy.get_me` と `tenancy.create_tenant` 以外を拒否します。`tenancy.get_me` と `tenancy.create_tenant` は TenantID が無くても、認証済みのコンソール利用者なら許可します。
 
 | action | owner | admin | member | 秘密APIキー | 公開APIキー |
 | --- | --- | --- | --- | --- | --- |
 | `tenancy.get_me` | 可 | 可 | 可 | 不可 | 不可 |
+| `tenancy.create_tenant` | 可 | 可 | 可 | 不可 | 不可 |
 | `members.manage` | 可 | 不可 | 不可 | 不可 | 不可 |
 | `billing.read` | 可 | 不可 | 不可 | 不可 | 不可 |
 | `project.create` | 可 | 可 | 不可 | 不可 | 不可 |
@@ -56,6 +57,8 @@ presentation の RPC は `auth.Allow(principal, action)` を呼びます。拒�
 | `ListProducts` | `catalog.read` |
 | `SearchProducts` | `search` |
 | `GetMe` | `tenancy.get_me` |
+| `CreateTenant` | `tenancy.create_tenant` |
+| `CreateProject` | `project.create` |
 
 ## カスタムゲートウェイのテナント固定
 

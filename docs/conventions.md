@@ -76,4 +76,4 @@ console も同じ考えを薄く当てる。
 
 ## 手元の AWS
 
-S3、SQS、Cognito は Floci を使う。エンドポイントは環境変数で切り替える。
+S3、SQS、Cognito、SES は Floci を使う。エンドポイントは環境変数で切り替える。

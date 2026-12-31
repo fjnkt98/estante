@@ -60,6 +60,12 @@ func run(ctx context.Context, cmd *cli.Command) error {
 	if err := q.UpsertMember(ctx, db.UpsertMemberParams{TenantID: postgres.UUID(uuid.MustParse(acmeTenant)), UserSub: sub, Role: "owner"}); err != nil {
 		return err
 	}
+	if err := q.UpsertProject(ctx, db.UpsertProjectParams{
+		ID: postgres.UUID(uuid.MustParse("0193e8a0-0000-7000-8000-0000000000a3")), TenantID: postgres.UUID(uuid.MustParse(acmeTenant)),
+		Kind: "development", Language: "ja", Currency: "JPY",
+	}); err != nil {
+		return err
+	}
 
 	if err := q.UpsertAPIKey(ctx, db.UpsertAPIKeyParams{
 		ID: postgres.UUID(uuid.MustParse("0193e8a0-0000-7000-8000-0000000000a1")), TenantID: postgres.UUID(uuid.MustParse(acmeTenant)),

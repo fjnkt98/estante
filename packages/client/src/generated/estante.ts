@@ -23,11 +23,36 @@ export interface V1CreateProductRequest {
   currency?: string;
 }
 
+export interface V1CreateProjectRequest {
+  kind?: string;
+  language?: string;
+  currency?: string;
+}
+
+export interface V1CreateTenantRequest {
+  name?: string;
+}
+
+export interface V1CreateTenantResponse {
+  tenantId?: string;
+  tenantSlug?: string;
+  tenantName?: string;
+  role?: string;
+}
+
+export interface V1Project {
+  id?: string;
+  kind?: string;
+  language?: string;
+  currency?: string;
+}
+
 export interface V1Membership {
   tenantId?: string;
   tenantSlug?: string;
   tenantName?: string;
   role?: string;
+  projects?: V1Project[];
 }
 
 export interface V1GetMeResponse {
@@ -89,6 +114,12 @@ const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string 
   }
   return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
 };
+
+const jsonRequestOptions = <Method extends string>(method: Method, body: unknown, headers: globalThis.Parameters<typeof getHeaders>[number]) => ({
+  method,
+  headers: getHeaders({ 'Content-Type': 'application/json' }, headers),
+  body: JSON.stringify(body),
+});
 
 export type tenancyServiceGetMeResponse200 = {
   data: V1GetMeResponse
@@ -223,9 +254,7 @@ export const catalogServiceCreateProduct = async (v1CreateProductRequest: V1Crea
   const res = await fetch(getCatalogServiceCreateProductUrl(),
   {
     ...options,
-    method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(v1CreateProductRequest)
+    ...jsonRequestOptions('POST', v1CreateProductRequest, options?.headers)
   }
 )
 
@@ -285,6 +314,51 @@ export const catalogServiceGetProduct = async (id: string, options?: RequestInit
 
 
 
+export type tenancyServiceCreateProjectResponse200 = {
+  data: V1Project
+  status: 200
+}
+
+export type tenancyServiceCreateProjectResponseDefault = {
+  data: RpcStatus
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type tenancyServiceCreateProjectResponseSuccess = (tenancyServiceCreateProjectResponse200) & {
+  headers: Headers;
+};
+export type tenancyServiceCreateProjectResponseError = (tenancyServiceCreateProjectResponseDefault) & {
+  headers: Headers;
+};
+
+export type tenancyServiceCreateProjectResponse = (tenancyServiceCreateProjectResponseSuccess | tenancyServiceCreateProjectResponseError)
+
+export const getTenancyServiceCreateProjectUrl = () => {
+
+
+
+
+  return `http://localhost:8080/v1/projects`
+}
+
+export const tenancyServiceCreateProject = async (v1CreateProjectRequest: V1CreateProjectRequest, options?: RequestInit): Promise<tenancyServiceCreateProjectResponse> => {
+
+  const res = await fetch(getTenancyServiceCreateProjectUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', v1CreateProjectRequest, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: tenancyServiceCreateProjectResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as tenancyServiceCreateProjectResponse
+}
+
+
+
 export type searchServiceSearchProductsResponse200 = {
   data: V1SearchProductsResponse
   status: 200
@@ -335,4 +409,49 @@ export const searchServiceSearchProducts = async (params?: SearchServiceSearchPr
 
   const data: searchServiceSearchProductsResponse['data'] = body ? JSON.parse(body) : {}
   return { data, status: res.status, headers: res.headers } as searchServiceSearchProductsResponse
+}
+
+
+
+export type tenancyServiceCreateTenantResponse200 = {
+  data: V1CreateTenantResponse
+  status: 200
+}
+
+export type tenancyServiceCreateTenantResponseDefault = {
+  data: RpcStatus
+  status: Exclude<HTTPStatusCodes, 200>
+}
+
+export type tenancyServiceCreateTenantResponseSuccess = (tenancyServiceCreateTenantResponse200) & {
+  headers: Headers;
+};
+export type tenancyServiceCreateTenantResponseError = (tenancyServiceCreateTenantResponseDefault) & {
+  headers: Headers;
+};
+
+export type tenancyServiceCreateTenantResponse = (tenancyServiceCreateTenantResponseSuccess | tenancyServiceCreateTenantResponseError)
+
+export const getTenancyServiceCreateTenantUrl = () => {
+
+
+
+
+  return `http://localhost:8080/v1/tenants`
+}
+
+export const tenancyServiceCreateTenant = async (v1CreateTenantRequest: V1CreateTenantRequest, options?: RequestInit): Promise<tenancyServiceCreateTenantResponse> => {
+
+  const res = await fetch(getTenancyServiceCreateTenantUrl(),
+  {
+    ...options,
+    ...jsonRequestOptions('POST', v1CreateTenantRequest, options?.headers)
+  }
+)
+
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: tenancyServiceCreateTenantResponse['data'] = body ? JSON.parse(body) : {}
+  return { data, status: res.status, headers: res.headers } as tenancyServiceCreateTenantResponse
 }

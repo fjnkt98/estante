@@ -35,6 +35,18 @@ func (d *DB) Queries() *db.Queries {
 	return d.q
 }
 
+func (d *DB) InTx(ctx context.Context, fn func(*db.Queries) error) error {
+	tx, err := d.pool.Begin(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+	if err := fn(d.q.WithTx(tx)); err != nil {
+		return err
+	}
+	return tx.Commit(ctx)
+}
+
 func (d *DB) WithTenant[T any](ctx context.Context, tenantID uuid.UUID, fn func(*db.Queries) (T, error)) (T, error) {
 	var zero T
 	tx, err := d.pool.Begin(ctx)

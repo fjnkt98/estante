@@ -1,9 +1,11 @@
 import {
   catalogServiceCreateProduct,
   catalogServiceListProducts,
+  tenancyServiceCreateProject,
+  tenancyServiceCreateTenant,
   tenancyServiceGetMe,
 } from "@estante/client";
-import type { CatalogRepository, SessionRepository } from "../usecase/ports";
+import type { CatalogRepository, SessionRepository, TenancyRepository } from "../usecase/ports";
 
 function authHeaders(token: string, tenantId?: string): HeadersInit {
   const headers: Record<string, string> = {
@@ -80,7 +82,53 @@ export function createSessionRepository(getToken: () => string | null): SessionR
           tenantSlug: m.tenantSlug ?? "",
           tenantName: m.tenantName ?? "",
           role: m.role ?? "",
+          projects: (m.projects ?? []).map((project) => ({
+            id: project.id ?? "",
+            kind: project.kind ?? "",
+            language: project.language ?? "",
+            currency: project.currency ?? "",
+          })),
         })),
+      };
+    },
+  };
+}
+
+export function createTenancyRepository(getToken: () => string | null): TenancyRepository {
+  return {
+    async createTenant(input) {
+      const token = getToken();
+      if (!token) {
+        throw new Error("ログインが必要です");
+      }
+      const res = await tenancyServiceCreateTenant({ name: input.name }, { headers: authHeaders(token) });
+      if (res.status !== 200) {
+        throw new Error("テナントを作成できませんでした");
+      }
+      return {
+        tenantId: res.data.tenantId ?? "",
+        tenantSlug: res.data.tenantSlug ?? "",
+        tenantName: res.data.tenantName ?? "",
+        role: res.data.role ?? "",
+      };
+    },
+    async createProject(tenantId, input) {
+      const token = getToken();
+      if (!token) {
+        throw new Error("ログインが必要です");
+      }
+      const res = await tenancyServiceCreateProject(
+        { kind: input.kind, language: input.language, currency: input.currency },
+        { headers: authHeaders(token, tenantId) },
+      );
+      if (res.status !== 200) {
+        throw new Error("Project を作成できませんでした");
+      }
+      return {
+        id: res.data.id ?? "",
+        kind: res.data.kind ?? "",
+        language: res.data.language ?? "",
+        currency: res.data.currency ?? "",
       };
     },
   };
