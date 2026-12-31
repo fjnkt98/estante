@@ -4,7 +4,7 @@ tenancy は汎用コンテキストであり、コントロールプレーンの
 
 ## Tenant
 
-Tenant 集約はメンバーを持ちます。ロールは `owner`、`admin`、`member` です。owner は 1 人以上必要です。
+Tenant 集約はメンバーを持ちます。ロールは `owner`、`admin`、`member` です。owner は 1 人以上必要です。member は所属する Tenant の全 Project を操作できます。
 
 コンソール利用者の認証は Cognito の JWT です。所属の持ち方は [auth.md](../auth.md) を見てください。現行スキャフォールドはメンバーを `tenant_id` と Cognito の `sub` で持ちます。
 
@@ -29,7 +29,7 @@ ApiKey は 1 つの Project に閉じます。
 | 項目 | 内容 |
 | --- | --- |
 | 種類 | 秘密APIキーまたは公開APIキー |
-| scopes | 許可する操作 |
+| scopes | `catalog:read`、`catalog:write`、`*` |
 | 有効期限 | 期限 |
 | 失効 | 失効したかどうか |
 
@@ -39,4 +39,4 @@ ApiKey は 1 つの Project に閉じます。
 
 ## 現行スキャフォールド
 
-Project はありません。API キーと公開キーはテナントに紐づきます。公開キーは書き込み不可です。秘密キーと公開キーは別テーブルです。ゲートウェイトークンもあります。ゲートウェイトークンを tenancy のどこに置くかは未決です。proto サービス名は `TenancyService` です。
+Project はありません。API キーと公開キーはテナントに紐づきます。公開キーは書き込み不可です。秘密キーと公開キーは別テーブルです。カスタムゲートウェイのテナント固定は起動時の `ESTANTE_TENANT_ID` です。ゲートウェイトークンは置きません。proto サービス名は `TenancyService` です。

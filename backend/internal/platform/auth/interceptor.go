@@ -20,7 +20,6 @@ import (
 type Directory interface {
 	GetAPIKeyByHash(ctx context.Context, keyHash string) (db.ApiKey, error)
 	GetPublicKeyByHash(ctx context.Context, keyHash string) (db.PublicKey, error)
-	GetGatewayTokenByHash(ctx context.Context, tokenHash string) (db.GatewayToken, error)
 	ListMembershipsBySub(ctx context.Context, userSub string) ([]db.ListMembershipsBySubRow, error)
 	GetMembership(ctx context.Context, arg db.GetMembershipParams) (db.GetMembershipRow, error)
 }
@@ -62,13 +61,13 @@ func (i *Interceptor) authenticate(ctx context.Context) (Principal, error) {
 		token = first(md, "x-api-key")
 	}
 	publicKey := first(md, "x-estante-public-key")
-	gatewayToken := first(md, "x-estante-gateway-token")
 	requestedTenant := first(md, "x-estante-tenant-id")
+	pinned, err := parseGatewayPin(first(md, "x-estante-gateway-tenant-id"))
+	if err != nil {
+		return Principal{}, err
+	}
 
-	var (
-		p   Principal
-		err error
-	)
+	var p Principal
 	switch {
 	case publicKey != "":
 		p, err = i.publicKey(ctx, publicKey)
@@ -85,7 +84,7 @@ func (i *Interceptor) authenticate(ctx context.Context) (Principal, error) {
 	if err != nil {
 		return Principal{}, err
 	}
-	if err := i.enforceGatewayPin(ctx, gatewayToken, p); err != nil {
+	if err := enforceGatewayPin(pinned, p); err != nil {
 		return Principal{}, err
 	}
 	return p, nil
@@ -168,21 +167,21 @@ func (i *Interceptor) user(ctx context.Context, token, requestedTenant string) (
 	return p, nil
 }
 
-func (i *Interceptor) enforceGatewayPin(ctx context.Context, gatewayToken string, p Principal) error {
-	if gatewayToken == "" {
+func parseGatewayPin(raw string) (uuid.UUID, error) {
+	if raw == "" {
+		return uuid.Nil, nil
+	}
+	pinned, err := uuid.Parse(raw)
+	if err != nil || pinned == uuid.Nil {
+		return uuid.Nil, status.Error(codes.InvalidArgument, "invalid gateway tenant id")
+	}
+	return pinned, nil
+}
+
+func enforceGatewayPin(pinned uuid.UUID, p Principal) error {
+	if pinned == uuid.Nil {
 		return nil
 	}
-	row, err := i.dir.GetGatewayTokenByHash(ctx, HashSecret(gatewayToken))
-	if err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return status.Error(codes.Unauthenticated, "invalid gateway token")
-		}
-		return status.Errorf(codes.Internal, "lookup gateway token: %v", err)
-	}
-	if row.RevokedAt.Valid {
-		return status.Error(codes.Unauthenticated, "gateway token revoked")
-	}
-	pinned := uuid.UUID(row.TenantID.Bytes)
 	if p.TenantID == uuid.Nil {
 		return status.Error(codes.PermissionDenied, "tenant is required for a pinned gateway")
 	}

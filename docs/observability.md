@@ -19,7 +19,7 @@ baggage に資格情報は載せません。
 | usecase | ユースケース単位の span |
 | repository | DB、SQS、OpenSearch 呼び出しの span |
 
-span に API キー、公開キー、JWT、ゲートウェイトークンは書きません。
+span に API キー、公開キー、JWT は書きません。
 
 ## メトリクス
 

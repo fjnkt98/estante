@@ -18,7 +18,7 @@ development の Project も請求対象です。請求しない枠は Plan の�
 
 ## Invoice
 
-Invoice は `draft` から `finalized` になります。finalized の Invoice は変えません。
+Invoice は `draft` から `finalized` になります。finalized の Invoice は変えません。確定は日次バッチが行い、コンソール操作ではありません。owner の請求 action は `billing.read` です。
 
 ## 現行スキャフォールド
 

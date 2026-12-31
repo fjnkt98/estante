@@ -8,11 +8,6 @@ SELECT id, tenant_id, name, key_prefix, key_hash, scopes, created_at, revoked_at
 FROM public_keys
 WHERE key_hash = $1;
 
--- name: GetGatewayTokenByHash :one
-SELECT id, tenant_id, name, token_hash, created_at, revoked_at
-FROM gateway_tokens
-WHERE token_hash = $1;
-
 -- name: ListMembershipsBySub :many
 SELECT m.tenant_id, t.slug, t.name, m.role
 FROM tenant_members m
