@@ -21,7 +21,8 @@ run = [
 
 [tasks.migrate]
 description = "Apply database migrations"
-run = "dbmate --url postgres://postgres:postgres@localhost:5432/estante?sslmode=disable --migrations-dir db/migrations --no-dump-schema up"
+env = { DATABASE_URL = "{{ env.MIGRATE_DATABASE_URL }}" }
+run = "dbmate up"
 
 [tasks."local-env"]
 description = "Write Terraform outputs into mise.local.toml"

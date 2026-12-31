@@ -10,7 +10,7 @@
 - 入力検証は protovalidate
 - エラーは gRPC status
 - DB は pgx と sqlc
-- マイグレーションは dbmate
+- マイグレーションは dbmate。スキーマのダンプは `backend/db/schema.sql`
 - ログは log/slog。trace ID を同じ行に出す
 - 計装は OpenTelemetry。export は OTLP
 - テストは標準の testing と、必要なとき testcontainers-go

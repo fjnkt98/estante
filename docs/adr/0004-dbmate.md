@@ -10,7 +10,7 @@ PostgreSQL のスキーマ変更を SQL のまま管理したいです。
 
 ## 決定
 
-dbmate を使います。マイグレーションは `backend/db/migrations` です。
+dbmate を使います。マイグレーションは `backend/db/migrations` です。`mise run //backend:migrate` は適用のあと、スキーマを `backend/db/schema.sql` に書きます。sqlc はマイグレーションを読みます。
 
 ## 捨てた案
 
