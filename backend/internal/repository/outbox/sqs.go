@@ -2,7 +2,8 @@ package outbox
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 
 	"github.com/aws/aws-sdk-go-v2/aws"
@@ -25,8 +26,8 @@ func (p *SQSPublisher) Publish(ctx context.Context, record Record) error {
 		"aggregateType": record.AggregateType,
 		"aggregateId":   record.AggregateID.String(),
 		"eventType":     record.EventType,
-		"payload":       json.RawMessage(record.Payload),
-	})
+		"payload":       jsontext.Value(record.Payload),
+	}, json.Deterministic(true), jsontext.EscapeForHTML(true), jsontext.EscapeForJS(true))
 	if err != nil {
 		return err
 	}

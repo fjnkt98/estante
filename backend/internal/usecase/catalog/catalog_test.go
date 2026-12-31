@@ -83,6 +83,7 @@ func TestCreateProductPersistsProductAndEvent(t *testing.T) {
 	require.Len(t, repo.saved, 1)
 	require.Len(t, repo.events, 1)
 	assert.Equal(t, "product.created", repo.events[0].Type)
+	assert.Equal(t, `{"currency":"JPY","id":"0193e8a0-0000-7000-8000-000000000011","name":"shelf","priceCents":500,"sku":"sku-1","tenantId":"0193e8a0-0000-7000-8000-0000000000aa"}`, string(repo.events[0].Payload))
 }
 
 func TestCreateProductDoesNotSaveInvalidInput(t *testing.T) {

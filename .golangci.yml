@@ -68,3 +68,10 @@ linters:
             - pkg: github.com/fjnkt98/estante/backend/internal/platform
             - pkg: google.golang.org/grpc
             - pkg: github.com/jackc/pgx
+        json-v1:
+          files:
+            - "$all"
+            - "!**/api/gen/**"
+          deny:
+            - pkg: encoding/json$
+              desc: use encoding/json/v2

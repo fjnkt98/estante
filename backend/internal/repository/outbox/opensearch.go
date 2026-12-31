@@ -3,7 +3,8 @@ package outbox
 import (
 	"bytes"
 	"context"
-	"encoding/json"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"fmt"
 	"net/http"
 )
@@ -45,7 +46,7 @@ func (i *OpenSearchIndexer) Index(ctx context.Context, record Record) error {
 	if err := json.Unmarshal(record.Payload, &payload); err != nil {
 		return err
 	}
-	body, err := json.Marshal(payload)
+	body, err := json.Marshal(payload, json.Deterministic(true), jsontext.EscapeForHTML(true), jsontext.EscapeForJS(true))
 	if err != nil {
 		return err
 	}

@@ -60,7 +60,7 @@
 - AWS SDK と OpenTelemetry には、読んだ値を明示して渡す
 - `LoadDefaultConfig` は資格情報が空のとき、共有設定ファイルと IMDS をまだ見る。そこは SDK の既定動作として残す
 
-層の依存は golangci-lint の depguard で見る。ディレクトリの深さは `//backend:lint:layout` で見る。`os.Getenv` は forbidigo で落とす。
+層の依存は golangci-lint の depguard で見る。ディレクトリの深さは `//backend:lint:layout` で見る。`os.Getenv` は forbidigo で落とす。第一者の Go は `encoding/json/v2` を使う。`encoding/json` は depguard で落とす。`api/gen` の grpc-gateway 生成物は対象外。
 
 ## TypeScript
 
