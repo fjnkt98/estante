@@ -29,7 +29,7 @@ func (s *CatalogServer) CreateProduct(ctx context.Context, req *catalogv1.Create
 	if err != nil {
 		return nil, status.Error(codes.Unauthenticated, "unauthenticated")
 	}
-	if err := auth.RequireWrite(p); err != nil {
+	if err := auth.Allow(p, auth.ActionCatalogWrite); err != nil {
 		return nil, status.Error(codes.PermissionDenied, err.Error())
 	}
 	if p.TenantID == uuid.Nil {
@@ -54,7 +54,7 @@ func (s *CatalogServer) GetProduct(ctx context.Context, req *catalogv1.GetProduc
 	if err != nil {
 		return nil, status.Error(codes.Unauthenticated, "unauthenticated")
 	}
-	if err := auth.RequireRead(p); err != nil {
+	if err := auth.Allow(p, auth.ActionCatalogRead); err != nil {
 		return nil, status.Error(codes.PermissionDenied, err.Error())
 	}
 	id, err := uuid.Parse(req.GetId())
@@ -73,7 +73,7 @@ func (s *CatalogServer) ListProducts(ctx context.Context, req *catalogv1.ListPro
 	if err != nil {
 		return nil, status.Error(codes.Unauthenticated, "unauthenticated")
 	}
-	if err := auth.RequireRead(p); err != nil {
+	if err := auth.Allow(p, auth.ActionCatalogRead); err != nil {
 		return nil, status.Error(codes.PermissionDenied, err.Error())
 	}
 	products, err := s.uc.ListProducts(ctx, p.TenantID, req.GetPageSize())
