@@ -8,6 +8,8 @@ Tenant 集約はメンバーを持ちます。ロールは `owner`、`admin`、`
 
 コンソール利用者の認証は Cognito の JWT です。所属の持ち方は [auth.md](../auth.md) を見てください。現行スキャフォールドはメンバーを `tenant_id` と Cognito の `sub` で持ちます。
 
+Tenant の作成は、認証済みのコンソール利用者が表示名だけを渡して行います。作った人が owner になります。slug は表示名から作ります。手順は [onboarding.md](../onboarding.md) です。
+
 ## Project
 
 Project 集約が持つ項目です。
@@ -15,8 +17,10 @@ Project 集約が持つ項目です。
 | 項目 | 内容 |
 | --- | --- |
 | 種類 | `production` または `development`。作成後は変えない |
-| 言語 | 言語。作成後は変えない |
-| 通貨 | 通貨。作成後は変えない |
+| 言語 | `ja` または `en`。作成後は変えない |
+| 通貨 | `JPY` または `USD`。作成後は変えない |
+
+オンボーディングの最初の Project は `development` です。
 
 ProjectCreated は Catalog、SearchConfig、ReviewPolicy を初期化します。
 

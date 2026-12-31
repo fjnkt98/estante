@@ -7,6 +7,7 @@
 package tenancyv1
 
 import (
+	_ "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
 	_ "google.golang.org/genproto/googleapis/api/annotations"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
@@ -58,19 +59,88 @@ func (*GetMeRequest) Descriptor() ([]byte, []int) {
 	return file_tenancy_v1_tenancy_proto_rawDescGZIP(), []int{0}
 }
 
+type Project struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Kind          string                 `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	Language      string                 `protobuf:"bytes,3,opt,name=language,proto3" json:"language,omitempty"`
+	Currency      string                 `protobuf:"bytes,4,opt,name=currency,proto3" json:"currency,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Project) Reset() {
+	*x = Project{}
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Project) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Project) ProtoMessage() {}
+
+func (x *Project) ProtoReflect() protoreflect.Message {
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Project.ProtoReflect.Descriptor instead.
+func (*Project) Descriptor() ([]byte, []int) {
+	return file_tenancy_v1_tenancy_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *Project) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *Project) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *Project) GetLanguage() string {
+	if x != nil {
+		return x.Language
+	}
+	return ""
+}
+
+func (x *Project) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
 type Membership struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
 	TenantSlug    string                 `protobuf:"bytes,2,opt,name=tenant_slug,json=tenantSlug,proto3" json:"tenant_slug,omitempty"`
 	TenantName    string                 `protobuf:"bytes,3,opt,name=tenant_name,json=tenantName,proto3" json:"tenant_name,omitempty"`
 	Role          string                 `protobuf:"bytes,4,opt,name=role,proto3" json:"role,omitempty"`
+	Projects      []*Project             `protobuf:"bytes,5,rep,name=projects,proto3" json:"projects,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Membership) Reset() {
 	*x = Membership{}
-	mi := &file_tenancy_v1_tenancy_proto_msgTypes[1]
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -82,7 +152,7 @@ func (x *Membership) String() string {
 func (*Membership) ProtoMessage() {}
 
 func (x *Membership) ProtoReflect() protoreflect.Message {
-	mi := &file_tenancy_v1_tenancy_proto_msgTypes[1]
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -95,7 +165,7 @@ func (x *Membership) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Membership.ProtoReflect.Descriptor instead.
 func (*Membership) Descriptor() ([]byte, []int) {
-	return file_tenancy_v1_tenancy_proto_rawDescGZIP(), []int{1}
+	return file_tenancy_v1_tenancy_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *Membership) GetTenantId() string {
@@ -126,6 +196,13 @@ func (x *Membership) GetRole() string {
 	return ""
 }
 
+func (x *Membership) GetProjects() []*Project {
+	if x != nil {
+		return x.Projects
+	}
+	return nil
+}
+
 type GetMeResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Subject       string                 `protobuf:"bytes,1,opt,name=subject,proto3" json:"subject,omitempty"`
@@ -136,7 +213,7 @@ type GetMeResponse struct {
 
 func (x *GetMeResponse) Reset() {
 	*x = GetMeResponse{}
-	mi := &file_tenancy_v1_tenancy_proto_msgTypes[2]
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -148,7 +225,7 @@ func (x *GetMeResponse) String() string {
 func (*GetMeResponse) ProtoMessage() {}
 
 func (x *GetMeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_tenancy_v1_tenancy_proto_msgTypes[2]
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -161,7 +238,7 @@ func (x *GetMeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetMeResponse.ProtoReflect.Descriptor instead.
 func (*GetMeResponse) Descriptor() ([]byte, []int) {
-	return file_tenancy_v1_tenancy_proto_rawDescGZIP(), []int{2}
+	return file_tenancy_v1_tenancy_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetMeResponse) GetSubject() string {
@@ -178,13 +255,190 @@ func (x *GetMeResponse) GetMemberships() []*Membership {
 	return nil
 }
 
+type CreateTenantRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateTenantRequest) Reset() {
+	*x = CreateTenantRequest{}
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateTenantRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateTenantRequest) ProtoMessage() {}
+
+func (x *CreateTenantRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateTenantRequest.ProtoReflect.Descriptor instead.
+func (*CreateTenantRequest) Descriptor() ([]byte, []int) {
+	return file_tenancy_v1_tenancy_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CreateTenantRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type CreateTenantResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	TenantId      string                 `protobuf:"bytes,1,opt,name=tenant_id,json=tenantId,proto3" json:"tenant_id,omitempty"`
+	TenantSlug    string                 `protobuf:"bytes,2,opt,name=tenant_slug,json=tenantSlug,proto3" json:"tenant_slug,omitempty"`
+	TenantName    string                 `protobuf:"bytes,3,opt,name=tenant_name,json=tenantName,proto3" json:"tenant_name,omitempty"`
+	Role          string                 `protobuf:"bytes,4,opt,name=role,proto3" json:"role,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateTenantResponse) Reset() {
+	*x = CreateTenantResponse{}
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateTenantResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateTenantResponse) ProtoMessage() {}
+
+func (x *CreateTenantResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateTenantResponse.ProtoReflect.Descriptor instead.
+func (*CreateTenantResponse) Descriptor() ([]byte, []int) {
+	return file_tenancy_v1_tenancy_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *CreateTenantResponse) GetTenantId() string {
+	if x != nil {
+		return x.TenantId
+	}
+	return ""
+}
+
+func (x *CreateTenantResponse) GetTenantSlug() string {
+	if x != nil {
+		return x.TenantSlug
+	}
+	return ""
+}
+
+func (x *CreateTenantResponse) GetTenantName() string {
+	if x != nil {
+		return x.TenantName
+	}
+	return ""
+}
+
+func (x *CreateTenantResponse) GetRole() string {
+	if x != nil {
+		return x.Role
+	}
+	return ""
+}
+
+type CreateProjectRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Kind          string                 `protobuf:"bytes,1,opt,name=kind,proto3" json:"kind,omitempty"`
+	Language      string                 `protobuf:"bytes,2,opt,name=language,proto3" json:"language,omitempty"`
+	Currency      string                 `protobuf:"bytes,3,opt,name=currency,proto3" json:"currency,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateProjectRequest) Reset() {
+	*x = CreateProjectRequest{}
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateProjectRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateProjectRequest) ProtoMessage() {}
+
+func (x *CreateProjectRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_tenancy_v1_tenancy_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateProjectRequest.ProtoReflect.Descriptor instead.
+func (*CreateProjectRequest) Descriptor() ([]byte, []int) {
+	return file_tenancy_v1_tenancy_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *CreateProjectRequest) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *CreateProjectRequest) GetLanguage() string {
+	if x != nil {
+		return x.Language
+	}
+	return ""
+}
+
+func (x *CreateProjectRequest) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
 var File_tenancy_v1_tenancy_proto protoreflect.FileDescriptor
 
 const file_tenancy_v1_tenancy_proto_rawDesc = "" +
 	"\n" +
 	"\x18tenancy/v1/tenancy.proto\x12\n" +
-	"tenancy.v1\x1a\x1cgoogle/api/annotations.proto\"\x0e\n" +
-	"\fGetMeRequest\"\x7f\n" +
+	"tenancy.v1\x1a\x1bbuf/validate/validate.proto\x1a\x1cgoogle/api/annotations.proto\"\x0e\n" +
+	"\fGetMeRequest\"e\n" +
+	"\aProject\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x1a\n" +
+	"\blanguage\x18\x03 \x01(\tR\blanguage\x12\x1a\n" +
+	"\bcurrency\x18\x04 \x01(\tR\bcurrency\"\xb0\x01\n" +
 	"\n" +
 	"Membership\x12\x1b\n" +
 	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1f\n" +
@@ -192,12 +446,31 @@ const file_tenancy_v1_tenancy_proto_rawDesc = "" +
 	"tenantSlug\x12\x1f\n" +
 	"\vtenant_name\x18\x03 \x01(\tR\n" +
 	"tenantName\x12\x12\n" +
-	"\x04role\x18\x04 \x01(\tR\x04role\"c\n" +
+	"\x04role\x18\x04 \x01(\tR\x04role\x12/\n" +
+	"\bprojects\x18\x05 \x03(\v2\x13.tenancy.v1.ProjectR\bprojects\"c\n" +
 	"\rGetMeResponse\x12\x18\n" +
 	"\asubject\x18\x01 \x01(\tR\asubject\x128\n" +
-	"\vmemberships\x18\x02 \x03(\v2\x16.tenancy.v1.MembershipR\vmemberships2^\n" +
+	"\vmemberships\x18\x02 \x03(\v2\x16.tenancy.v1.MembershipR\vmemberships\"4\n" +
+	"\x13CreateTenantRequest\x12\x1d\n" +
+	"\x04name\x18\x01 \x01(\tB\t\xbaH\x06r\x04\x10\x01\x18PR\x04name\"\x89\x01\n" +
+	"\x14CreateTenantResponse\x12\x1b\n" +
+	"\ttenant_id\x18\x01 \x01(\tR\btenantId\x12\x1f\n" +
+	"\vtenant_slug\x18\x02 \x01(\tR\n" +
+	"tenantSlug\x12\x1f\n" +
+	"\vtenant_name\x18\x03 \x01(\tR\n" +
+	"tenantName\x12\x12\n" +
+	"\x04role\x18\x04 \x01(\tR\x04role\"\xa2\x01\n" +
+	"\x14CreateProjectRequest\x122\n" +
+	"\x04kind\x18\x01 \x01(\tB\x1e\xbaH\x1br\x19R\n" +
+	"productionR\vdevelopmentR\x04kind\x12)\n" +
+	"\blanguage\x18\x02 \x01(\tB\r\xbaH\n" +
+	"r\bR\x02jaR\x02enR\blanguage\x12+\n" +
+	"\bcurrency\x18\x03 \x01(\tB\x0f\xbaH\fr\n" +
+	"R\x03JPYR\x03USDR\bcurrency2\xaa\x02\n" +
 	"\x0eTenancyService\x12L\n" +
-	"\x05GetMe\x12\x18.tenancy.v1.GetMeRequest\x1a\x19.tenancy.v1.GetMeResponse\"\x0e\x82\xd3\xe4\x93\x02\b\x12\x06/v1/meB<Z:github.com/fjnkt98/estante/api/gen/go/tenancy/v1;tenancyv1b\x06proto3"
+	"\x05GetMe\x12\x18.tenancy.v1.GetMeRequest\x1a\x19.tenancy.v1.GetMeResponse\"\x0e\x82\xd3\xe4\x93\x02\b\x12\x06/v1/me\x12i\n" +
+	"\fCreateTenant\x12\x1f.tenancy.v1.CreateTenantRequest\x1a .tenancy.v1.CreateTenantResponse\"\x16\x82\xd3\xe4\x93\x02\x10:\x01*\"\v/v1/tenants\x12_\n" +
+	"\rCreateProject\x12 .tenancy.v1.CreateProjectRequest\x1a\x13.tenancy.v1.Project\"\x17\x82\xd3\xe4\x93\x02\x11:\x01*\"\f/v1/projectsB<Z:github.com/fjnkt98/estante/api/gen/go/tenancy/v1;tenancyv1b\x06proto3"
 
 var (
 	file_tenancy_v1_tenancy_proto_rawDescOnce sync.Once
@@ -211,21 +484,30 @@ func file_tenancy_v1_tenancy_proto_rawDescGZIP() []byte {
 	return file_tenancy_v1_tenancy_proto_rawDescData
 }
 
-var file_tenancy_v1_tenancy_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_tenancy_v1_tenancy_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_tenancy_v1_tenancy_proto_goTypes = []any{
-	(*GetMeRequest)(nil),  // 0: tenancy.v1.GetMeRequest
-	(*Membership)(nil),    // 1: tenancy.v1.Membership
-	(*GetMeResponse)(nil), // 2: tenancy.v1.GetMeResponse
+	(*GetMeRequest)(nil),         // 0: tenancy.v1.GetMeRequest
+	(*Project)(nil),              // 1: tenancy.v1.Project
+	(*Membership)(nil),           // 2: tenancy.v1.Membership
+	(*GetMeResponse)(nil),        // 3: tenancy.v1.GetMeResponse
+	(*CreateTenantRequest)(nil),  // 4: tenancy.v1.CreateTenantRequest
+	(*CreateTenantResponse)(nil), // 5: tenancy.v1.CreateTenantResponse
+	(*CreateProjectRequest)(nil), // 6: tenancy.v1.CreateProjectRequest
 }
 var file_tenancy_v1_tenancy_proto_depIdxs = []int32{
-	1, // 0: tenancy.v1.GetMeResponse.memberships:type_name -> tenancy.v1.Membership
-	0, // 1: tenancy.v1.TenancyService.GetMe:input_type -> tenancy.v1.GetMeRequest
-	2, // 2: tenancy.v1.TenancyService.GetMe:output_type -> tenancy.v1.GetMeResponse
-	2, // [2:3] is the sub-list for method output_type
-	1, // [1:2] is the sub-list for method input_type
-	1, // [1:1] is the sub-list for extension type_name
-	1, // [1:1] is the sub-list for extension extendee
-	0, // [0:1] is the sub-list for field type_name
+	1, // 0: tenancy.v1.Membership.projects:type_name -> tenancy.v1.Project
+	2, // 1: tenancy.v1.GetMeResponse.memberships:type_name -> tenancy.v1.Membership
+	0, // 2: tenancy.v1.TenancyService.GetMe:input_type -> tenancy.v1.GetMeRequest
+	4, // 3: tenancy.v1.TenancyService.CreateTenant:input_type -> tenancy.v1.CreateTenantRequest
+	6, // 4: tenancy.v1.TenancyService.CreateProject:input_type -> tenancy.v1.CreateProjectRequest
+	3, // 5: tenancy.v1.TenancyService.GetMe:output_type -> tenancy.v1.GetMeResponse
+	5, // 6: tenancy.v1.TenancyService.CreateTenant:output_type -> tenancy.v1.CreateTenantResponse
+	1, // 7: tenancy.v1.TenancyService.CreateProject:output_type -> tenancy.v1.Project
+	5, // [5:8] is the sub-list for method output_type
+	2, // [2:5] is the sub-list for method input_type
+	2, // [2:2] is the sub-list for extension type_name
+	2, // [2:2] is the sub-list for extension extendee
+	0, // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_tenancy_v1_tenancy_proto_init() }
@@ -239,7 +521,7 @@ func file_tenancy_v1_tenancy_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tenancy_v1_tenancy_proto_rawDesc), len(file_tenancy_v1_tenancy_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   3,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

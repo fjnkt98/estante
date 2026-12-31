@@ -40,7 +40,8 @@ console の本番配置先は S3 と CloudFront です。このリポジトリ�
 - OpenSearch と kuromoji。目標は Amazon OpenSearch Service
 - 変更の伝播は transactional outbox、SQS、worker
 - 取り込みファイルは S3
-- 手元の S3、SQS、Cognito は Floci
+- 手元の S3、SQS、Cognito、SES は Floci
+- Cognito のメール一時コードは Amazon SES が送る
 - PostgreSQL と OpenSearch は本物のコンテナ
 
 LocalStack は 2026 年 3 月以降トークンが必要なので使いません。公式の AWS Emulator は compose と CORS の制約があるので使いません。

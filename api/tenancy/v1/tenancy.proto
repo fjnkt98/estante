@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package tenancy.v1;
 
+import "buf/validate/validate.proto";
 import "google/api/annotations.proto";
 
 option go_package = "github.com/fjnkt98/estante/api/gen/go/tenancy/v1;tenancyv1";
@@ -10,18 +11,57 @@ service TenancyService {
   rpc GetMe(GetMeRequest) returns (GetMeResponse) {
     option (google.api.http) = {get: "/v1/me"};
   }
+
+  rpc CreateTenant(CreateTenantRequest) returns (CreateTenantResponse) {
+    option (google.api.http) = {
+      post: "/v1/tenants"
+      body: "*"
+    };
+  }
+
+  rpc CreateProject(CreateProjectRequest) returns (Project) {
+    option (google.api.http) = {
+      post: "/v1/projects"
+      body: "*"
+    };
+  }
 }
 
 message GetMeRequest {}
+
+message Project {
+  string id = 1;
+  string kind = 2;
+  string language = 3;
+  string currency = 4;
+}
 
 message Membership {
   string tenant_id = 1;
   string tenant_slug = 2;
   string tenant_name = 3;
   string role = 4;
+  repeated Project projects = 5;
 }
 
 message GetMeResponse {
   string subject = 1;
   repeated Membership memberships = 2;
+}
+
+message CreateTenantRequest {
+  string name = 1 [(buf.validate.field).string = {min_len: 1, max_len: 80}];
+}
+
+message CreateTenantResponse {
+  string tenant_id = 1;
+  string tenant_slug = 2;
+  string tenant_name = 3;
+  string role = 4;
+}
+
+message CreateProjectRequest {
+  string kind = 1 [(buf.validate.field).string = {in: ["production", "development"]}];
+  string language = 2 [(buf.validate.field).string = {in: ["ja", "en"]}];
+  string currency = 3 [(buf.validate.field).string = {in: ["JPY", "USD"]}];
 }

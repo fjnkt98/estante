@@ -55,6 +55,31 @@ func (q *Queries) UpsertMember(ctx context.Context, arg UpsertMemberParams) erro
 	return err
 }
 
+const upsertProject = `-- name: UpsertProject :exec
+INSERT INTO projects (id, tenant_id, kind, language, currency)
+VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT (id) DO UPDATE SET kind = EXCLUDED.kind, language = EXCLUDED.language, currency = EXCLUDED.currency
+`
+
+type UpsertProjectParams struct {
+	ID       pgtype.UUID `json:"id"`
+	TenantID pgtype.UUID `json:"tenant_id"`
+	Kind     string      `json:"kind"`
+	Language string      `json:"language"`
+	Currency string      `json:"currency"`
+}
+
+func (q *Queries) UpsertProject(ctx context.Context, arg UpsertProjectParams) error {
+	_, err := q.db.Exec(ctx, upsertProject,
+		arg.ID,
+		arg.TenantID,
+		arg.Kind,
+		arg.Language,
+		arg.Currency,
+	)
+	return err
+}
+
 const upsertPublicKey = `-- name: UpsertPublicKey :exec
 INSERT INTO public_keys (id, tenant_id, name, key_prefix, key_hash, scopes)
 VALUES ($1, $2, $3, $4, $5, $6)

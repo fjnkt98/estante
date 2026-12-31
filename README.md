@@ -42,7 +42,7 @@ mise run //apps/console:dev
 mise run //apps/demo:dev
 ```
 
-標準ゲートウェイは `http://localhost:8080`、Acme ゲートウェイは `http://localhost:8081` です。コンソールは `http://localhost:5173`、デモは `http://localhost:5174` です。コンソールの初期ユーザーは `owner@example.com` / `EstanteLocal1!` です。
+標準ゲートウェイは `http://localhost:8080`、Acme ゲートウェイは `http://localhost:8081` です。コンソールは `http://localhost:5173`、デモは `http://localhost:5174` です。コンソールの初期ユーザーは `owner@example.com` です。手元のログインはメールの一時コードです。コードは Floci の `/_aws/ses` で読めます。
 
 商品作成の例です。この JSON は初期スライスの形です。
 

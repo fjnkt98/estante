@@ -16,10 +16,12 @@ flowchart LR
   SQS[SQS]
   S3[S3]
   Cognito[Cognito]
+  SES[SES]
 
   Browser --> StdGW
   Browser --> TenantGW
   Browser --> Cognito
+  Cognito --> SES
   StdGW --> API
   TenantGW --> API
   API --> PG

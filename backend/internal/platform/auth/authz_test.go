@@ -31,7 +31,9 @@ func TestAllow(t *testing.T) {
 		allow     bool
 	}{
 		{name: "console user without tenant can get_me", principal: consoleNoTenant, action: ActionTenancyGetMe, allow: true},
+		{name: "console user without tenant can create_tenant", principal: consoleNoTenant, action: ActionTenancyCreateTenant, allow: true},
 		{name: "empty role can get_me", principal: emptyRole, action: ActionTenancyGetMe, allow: true},
+		{name: "secret key cannot create_tenant", principal: secretWrite, action: ActionTenancyCreateTenant, allow: false},
 		{name: "owner can members.manage", principal: owner, action: ActionMembersManage, allow: true},
 		{name: "admin cannot members.manage", principal: admin, action: ActionMembersManage, allow: false},
 		{name: "member cannot members.manage", principal: member, action: ActionMembersManage, allow: false},

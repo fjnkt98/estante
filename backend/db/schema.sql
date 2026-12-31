@@ -87,6 +87,23 @@ ALTER TABLE ONLY public.products FORCE ROW LEVEL SECURITY;
 
 
 --
+-- Name: projects; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.projects (
+    id uuid NOT NULL,
+    tenant_id uuid NOT NULL,
+    kind text NOT NULL,
+    language text NOT NULL,
+    currency character(3) NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT projects_currency_check CHECK ((currency = ANY (ARRAY['JPY'::bpchar, 'USD'::bpchar]))),
+    CONSTRAINT projects_kind_check CHECK ((kind = ANY (ARRAY['production'::text, 'development'::text]))),
+    CONSTRAINT projects_language_check CHECK ((language = ANY (ARRAY['ja'::text, 'en'::text])))
+);
+
+
+--
 -- Name: public_keys; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -177,6 +194,14 @@ ALTER TABLE ONLY public.products
 
 
 --
+-- Name: projects projects_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.projects
+    ADD CONSTRAINT projects_pkey PRIMARY KEY (id);
+
+
+--
 -- Name: public_keys public_keys_key_hash_key; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -239,6 +264,13 @@ CREATE INDEX products_tenant_created_idx ON public.products USING btree (tenant_
 
 
 --
+-- Name: projects_tenant_created_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX projects_tenant_created_idx ON public.projects USING btree (tenant_id, created_at);
+
+
+--
 -- Name: api_keys api_keys_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -260,6 +292,14 @@ ALTER TABLE ONLY public.outbox
 
 ALTER TABLE ONLY public.products
     ADD CONSTRAINT products_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
+
+
+--
+-- Name: projects projects_tenant_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.projects
+    ADD CONSTRAINT projects_tenant_id_fkey FOREIGN KEY (tenant_id) REFERENCES public.tenants(id);
 
 
 --

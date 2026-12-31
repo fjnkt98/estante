@@ -43,6 +43,17 @@ CREATE TABLE tenant_members (
     PRIMARY KEY (tenant_id, user_sub)
 );
 
+CREATE TABLE projects (
+    id UUID PRIMARY KEY,
+    tenant_id UUID NOT NULL REFERENCES tenants (id),
+    kind TEXT NOT NULL CHECK (kind IN ('production', 'development')),
+    language TEXT NOT NULL CHECK (language IN ('ja', 'en')),
+    currency CHAR(3) NOT NULL CHECK (currency IN ('JPY', 'USD')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX projects_tenant_created_idx ON projects (tenant_id, created_at);
+
 CREATE TABLE api_keys (
     id UUID PRIMARY KEY,
     tenant_id UUID NOT NULL REFERENCES tenants (id),
@@ -115,6 +126,7 @@ DROP TABLE IF EXISTS outbox;
 DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS public_keys;
 DROP TABLE IF EXISTS api_keys;
+DROP TABLE IF EXISTS projects;
 DROP TABLE IF EXISTS tenant_members;
 DROP TABLE IF EXISTS tenants;
 DROP OWNED BY estante;

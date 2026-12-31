@@ -10,6 +10,7 @@ type Membership struct {
 	TenantSlug string
 	TenantName string
 	Role       string
+	Projects   []Project
 }
 
 func CanSelectTenant(memberships []Membership, tenantID uuid.UUID) bool {
