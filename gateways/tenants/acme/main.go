@@ -8,7 +8,7 @@ import (
 	"os"
 
 	"fmt"
-	catalogv1 "github.com/fjnkt98/estante/api/gen/go/estante/catalog/v1"
+	catalogv1 "github.com/fjnkt98/estante/api/gen/go/catalog/v1"
 	"github.com/fjnkt98/estante/gateways/pkg/gateway"
 	"github.com/fjnkt98/estante/observability"
 	"github.com/labstack/echo/v5"

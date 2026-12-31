@@ -3,8 +3,8 @@ package search
 import (
 	"context"
 
-	catalogv1 "github.com/fjnkt98/estante/api/gen/go/estante/catalog/v1"
-	searchv1 "github.com/fjnkt98/estante/api/gen/go/estante/search/v1"
+	catalogv1 "github.com/fjnkt98/estante/api/gen/go/catalog/v1"
+	searchv1 "github.com/fjnkt98/estante/api/gen/go/search/v1"
 	catalogdomain "github.com/fjnkt98/estante/backend/internal/domain/catalog"
 	"github.com/fjnkt98/estante/backend/internal/platform/auth"
 	searchusecase "github.com/fjnkt98/estante/backend/internal/usecase/search"

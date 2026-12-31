@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	catalogv1 "github.com/fjnkt98/estante/api/gen/go/estante/catalog/v1"
+	catalogv1 "github.com/fjnkt98/estante/api/gen/go/catalog/v1"
 	catalogdomain "github.com/fjnkt98/estante/backend/internal/domain/catalog"
 	"github.com/fjnkt98/estante/backend/internal/platform/auth"
 	catalogusecase "github.com/fjnkt98/estante/backend/internal/usecase/catalog"

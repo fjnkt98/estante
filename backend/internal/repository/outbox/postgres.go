@@ -3,7 +3,6 @@ package outbox
 import (
 	"context"
 
-	outboxdomain "github.com/fjnkt98/estante/backend/internal/domain/outbox"
 	"github.com/fjnkt98/estante/backend/internal/platform/postgres"
 	"github.com/google/uuid"
 )
@@ -16,14 +15,14 @@ func NewStore(db *postgres.DB) *Store {
 	return &Store{db: db}
 }
 
-func (s *Store) ListUnpublished(ctx context.Context, limit int32) ([]outboxdomain.Record, error) {
+func (s *Store) ListUnpublished(ctx context.Context, limit int32) ([]Record, error) {
 	rows, err := s.db.Queries().ListUnpublishedOutbox(ctx, limit)
 	if err != nil {
 		return nil, err
 	}
-	out := make([]outboxdomain.Record, 0, len(rows))
+	out := make([]Record, 0, len(rows))
 	for _, row := range rows {
-		out = append(out, outboxdomain.Record{
+		out = append(out, Record{
 			ID:            postgres.FromUUID(row.ID),
 			TenantID:      postgres.FromUUID(row.TenantID),
 			AggregateType: row.AggregateType,

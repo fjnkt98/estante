@@ -11,11 +11,9 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
 	"github.com/fjnkt98/estante/backend/internal/config"
-	outboxdomain "github.com/fjnkt98/estante/backend/internal/domain/outbox"
 	"github.com/fjnkt98/estante/backend/internal/platform/awsx"
 	"github.com/fjnkt98/estante/backend/internal/platform/postgres"
-	outboxrepository "github.com/fjnkt98/estante/backend/internal/repository/outbox"
-	outboxusecase "github.com/fjnkt98/estante/backend/internal/usecase/outbox"
+	"github.com/fjnkt98/estante/backend/internal/repository/outbox"
 	"github.com/fjnkt98/estante/observability"
 	"github.com/google/uuid"
 	"github.com/urfave/cli/v3"
@@ -64,13 +62,13 @@ func run(ctx context.Context, cmd *cli.Command) error {
 		return err
 	}
 	sqsClient := sqs.NewFromConfig(awsCfg)
-	publisher := outboxrepository.NewSQSPublisher(sqsClient, cfg.QueueURL)
-	publish := outboxusecase.NewPublishPending(outboxrepository.NewStore(db), publisher)
-	indexer := outboxrepository.NewOpenSearchIndexer(cfg.OpenSearch)
+	publisher := outbox.NewSQSPublisher(sqsClient, cfg.QueueURL)
+	publish := outbox.NewPublishPending(outbox.NewStore(db), publisher)
+	indexer := outbox.NewOpenSearchIndexer(cfg.OpenSearch)
 	if err := indexer.EnsureIndex(ctx); err != nil {
 		log.Error("opensearch index", "err", err)
 	}
-	consume := outboxusecase.NewConsume(indexer, log)
+	consume := outbox.NewConsume(indexer, log)
 
 	ticker := time.NewTicker(time.Second)
 	defer ticker.Stop()
@@ -90,7 +88,7 @@ func run(ctx context.Context, cmd *cli.Command) error {
 	}
 }
 
-func poll(ctx context.Context, client *sqs.Client, queueURL string, consume *outboxusecase.Consume) error {
+func poll(ctx context.Context, client *sqs.Client, queueURL string, consume *outbox.Consume) error {
 	out, err := client.ReceiveMessage(ctx, &sqs.ReceiveMessageInput{
 		QueueUrl:            &queueURL,
 		MaxNumberOfMessages: 10,
@@ -111,7 +109,7 @@ func poll(ctx context.Context, client *sqs.Client, queueURL string, consume *out
 		if err := json.Unmarshal([]byte(*msg.Body), &body); err != nil {
 			return err
 		}
-		record := outboxdomain.Record{
+		record := outbox.Record{
 			ID:            uuid.MustParse(body.ID),
 			TenantID:      uuid.MustParse(body.TenantID),
 			AggregateType: body.AggregateType,

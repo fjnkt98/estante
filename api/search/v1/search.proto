@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package search.v1;
+
+import "buf/validate/validate.proto";
+import "catalog/v1/catalog.proto";
+import "google/api/annotations.proto";
+
+option go_package = "github.com/fjnkt98/estante/api/gen/go/search/v1;searchv1";
+
+service SearchService {
+  rpc SearchProducts(SearchProductsRequest) returns (SearchProductsResponse) {
+    option (google.api.http) = {get: "/v1/search"};
+  }
+}
+
+message SearchProductsRequest {
+  string query = 1 [(buf.validate.field).string.max_len = 200];
+  int32 page_size = 2 [(buf.validate.field).int32 = {gte: 0, lte: 100}];
+}
+
+message SearchProductsResponse {
+  repeated catalog.v1.Product products = 1;
+}

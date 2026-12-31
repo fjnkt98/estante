@@ -7,7 +7,6 @@ import (
 
 	"github.com/aws/aws-sdk-go-v2/aws"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
-	outboxdomain "github.com/fjnkt98/estante/backend/internal/domain/outbox"
 )
 
 type SQSPublisher struct {
@@ -19,7 +18,7 @@ func NewSQSPublisher(client *sqs.Client, queueURL string) *SQSPublisher {
 	return &SQSPublisher{client: client, queueURL: queueURL}
 }
 
-func (p *SQSPublisher) Publish(ctx context.Context, record outboxdomain.Record) error {
+func (p *SQSPublisher) Publish(ctx context.Context, record Record) error {
 	body, err := json.Marshal(map[string]any{
 		"id":            record.ID.String(),
 		"tenantId":      record.TenantID.String(),

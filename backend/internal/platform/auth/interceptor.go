@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/fjnkt98/estante/backend/internal/db"
-	"github.com/fjnkt98/estante/backend/internal/platform/usage"
+	"github.com/fjnkt98/estante/backend/internal/platform/metering"
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"go.opentelemetry.io/otel/attribute"
@@ -45,7 +45,7 @@ func (i *Interceptor) Unary() grpc.UnaryServerInterceptor {
 		}
 		if p.TenantID != uuid.Nil {
 			trace.SpanFromContext(ctx).SetAttributes(attribute.String("estante.tenant_id", p.TenantID.String()))
-			usage.SetTenant(ctx, p.TenantID)
+			metering.SetTenant(ctx, p.TenantID)
 		}
 		return handler(WithPrincipal(ctx, p), req)
 	}

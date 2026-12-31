@@ -1,7 +1,7 @@
 import {
   catalogServiceCreateProduct,
   catalogServiceListProducts,
-  consoleServiceGetMe,
+  tenancyServiceGetMe,
 } from "@estante/client";
 import type { CatalogRepository, SessionRepository } from "../usecase/ports";
 
@@ -69,7 +69,7 @@ export function createSessionRepository(getToken: () => string | null): SessionR
       if (!token) {
         throw new Error("ログインが必要です");
       }
-      const res = await consoleServiceGetMe({ headers: authHeaders(token) });
+      const res = await tenancyServiceGetMe({ headers: authHeaders(token) });
       if (res.status !== 200) {
         throw new Error("ログイン情報を取得できませんでした");
       }

@@ -74,9 +74,6 @@ Project がデータプレーンの単位です。Catalog、SearchConfig、Revie
 
 | 現行 | 合意した位置 |
 | --- | --- |
-| `console` | tenancy |
-| `usage` | billing |
-| `outbox` | ドメインではない。配信の基盤であり、repository 側へ移す |
 | `catalog` | catalog。ただし現行の Product は SKU、名前、価格を商品行に持つ |
 | `search` | search。現行は問い合わせ文字列とページサイズの正規化だけ |
 

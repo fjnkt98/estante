@@ -2,7 +2,7 @@
 
 コントロールプレーンは tenancy と billing です。tenancy は Tenant、Project、ApiKey を扱います。billing は Plan、Subscription、UsageRecord、Invoice を扱います。データプレーンは catalog、search、review、behavior、recommendation です。詳細は [domain.md](domain.md) です。
 
-現行パッケージの `console` は tenancy、`usage` は billing に対応します。コードは初期スキャフォールドのままです。Project、Plan、Subscription、Invoice はありません。[ADR 0010](adr/0010-control-plane.md) は初期決定として、コントロールプレーンにテナント、プラン、API キー、利用量、請求を置く、と書いています。
+コードは初期スキャフォールドのままです。Project、Plan、Subscription、Invoice はありません。[ADR 0010](adr/0010-control-plane.md) は初期決定として、コントロールプレーンにテナント、プラン、API キー、利用量、請求を置く、と書いています。
 
 初期は同じ backend プロセスの別モジュールにします。proto サービスも分けます。将来プロセスを分けても、データプレーンはコントロールプレーンの DB を直接読みません。コンテキスト同士は ID とイベントだけでつなぎます。
 

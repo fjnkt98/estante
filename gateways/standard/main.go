@@ -5,9 +5,9 @@ import (
 	"log/slog"
 	"os"
 
-	catalogv1 "github.com/fjnkt98/estante/api/gen/go/estante/catalog/v1"
-	consolev1 "github.com/fjnkt98/estante/api/gen/go/estante/console/v1"
-	searchv1 "github.com/fjnkt98/estante/api/gen/go/estante/search/v1"
+	catalogv1 "github.com/fjnkt98/estante/api/gen/go/catalog/v1"
+	searchv1 "github.com/fjnkt98/estante/api/gen/go/search/v1"
+	tenancyv1 "github.com/fjnkt98/estante/api/gen/go/tenancy/v1"
 	"github.com/fjnkt98/estante/gateways/pkg/gateway"
 	"github.com/fjnkt98/estante/observability"
 	"github.com/grpc-ecosystem/grpc-gateway/v2/runtime"
@@ -49,7 +49,7 @@ func run(ctx context.Context, cmd *cli.Command) error {
 	if err := searchv1.RegisterSearchServiceHandler(ctx, mux, conn); err != nil {
 		return err
 	}
-	if err := consolev1.RegisterConsoleServiceHandler(ctx, mux, conn); err != nil {
+	if err := tenancyv1.RegisterTenancyServiceHandler(ctx, mux, conn); err != nil {
 		return err
 	}
 

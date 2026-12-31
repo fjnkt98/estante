@@ -41,7 +41,7 @@ flowchart LR
 
 コントロールプレーンは tenancy と billing です。データプレーンは catalog、search、review、behavior、recommendation です。詳細は [control-plane.md](control-plane.md)、[metering.md](metering.md)、[domain.md](domain.md) です。
 
-初期スライスの proto は `CatalogService`、`SearchService`、`ConsoleService` です。`ConsoleService` は tenancy に対応します。Review、behavior、recommendation のサービスはまだありません。必要ならプロセスを分割します。
+初期スライスの proto は `CatalogService`、`SearchService`、`TenancyService` です。Review、behavior、recommendation のサービスはまだありません。必要ならプロセスを分割します。
 
 各モジュールは次の 4 層です。
 
@@ -67,9 +67,7 @@ backend/internal/repository/catalog/*.go
 
 これより深いサブディレクトリは作りません。同じパッケージの中はファイルで分けます。パッケージ内のファイル境界は、必要になった時点で [declscope](https://github.com/mpyw/declscope) を入れます。今は入れていません。
 
-`platform` は時計、ID、DB 接続、認証インターセプタなど、層をまたぐ実行時の部品です。
-
-現行コードのパッケージ名は合意とずれます。`console` は tenancy、`usage` は billing に対応します。`outbox` は domain と usecase にもありますが、移す先は repository 側です。
+`platform` は時計、ID、DB 接続、認証インターセプタなど、層をまたぐ実行時の部品です。outbox の配送は `backend/internal/repository/outbox` に置きます。
 
 ## データの流れ
 

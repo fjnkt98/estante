@@ -8,26 +8,26 @@ import (
 	"os/signal"
 	"syscall"
 
-	catalogv1 "github.com/fjnkt98/estante/api/gen/go/estante/catalog/v1"
-	consolev1 "github.com/fjnkt98/estante/api/gen/go/estante/console/v1"
-	searchv1 "github.com/fjnkt98/estante/api/gen/go/estante/search/v1"
+	catalogv1 "github.com/fjnkt98/estante/api/gen/go/catalog/v1"
+	searchv1 "github.com/fjnkt98/estante/api/gen/go/search/v1"
+	tenancyv1 "github.com/fjnkt98/estante/api/gen/go/tenancy/v1"
 	"github.com/fjnkt98/estante/backend/internal/config"
 	"github.com/fjnkt98/estante/backend/internal/platform/auth"
 	"github.com/fjnkt98/estante/backend/internal/platform/clock"
 	"github.com/fjnkt98/estante/backend/internal/platform/ids"
 	"github.com/fjnkt98/estante/backend/internal/platform/logging"
+	"github.com/fjnkt98/estante/backend/internal/platform/metering"
 	"github.com/fjnkt98/estante/backend/internal/platform/postgres"
-	"github.com/fjnkt98/estante/backend/internal/platform/usage"
 	"github.com/fjnkt98/estante/backend/internal/platform/validate"
 	catalogpresentation "github.com/fjnkt98/estante/backend/internal/presentation/catalog"
-	consolepresentation "github.com/fjnkt98/estante/backend/internal/presentation/console"
 	searchpresentation "github.com/fjnkt98/estante/backend/internal/presentation/search"
+	tenancypresentation "github.com/fjnkt98/estante/backend/internal/presentation/tenancy"
 	catalogrepository "github.com/fjnkt98/estante/backend/internal/repository/catalog"
-	consolerepository "github.com/fjnkt98/estante/backend/internal/repository/console"
 	searchrepository "github.com/fjnkt98/estante/backend/internal/repository/search"
+	tenancyrepository "github.com/fjnkt98/estante/backend/internal/repository/tenancy"
 	catalogusecase "github.com/fjnkt98/estante/backend/internal/usecase/catalog"
-	consoleusecase "github.com/fjnkt98/estante/backend/internal/usecase/console"
 	searchusecase "github.com/fjnkt98/estante/backend/internal/usecase/search"
+	tenancyusecase "github.com/fjnkt98/estante/backend/internal/usecase/tenancy"
 	"github.com/fjnkt98/estante/observability"
 	"github.com/urfave/cli/v3"
 	"go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc"
@@ -79,12 +79,12 @@ func run(ctx context.Context, cmd *cli.Command) error {
 	}
 
 	authn := auth.NewInterceptor(db.Queries(), verifier)
-	usageLog := slog.New(slog.NewJSONHandler(os.Stdout, nil))
-	usageRec := usage.NewRecorder(usageLog, clock.System{}, ids.V7{})
+	meteringLog := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	meteringRec := metering.NewRecorder(meteringLog, clock.System{}, ids.V7{})
 	server := grpc.NewServer(
 		grpc.StatsHandler(otelgrpc.NewServerHandler()),
 		grpc.ChainUnaryInterceptor(
-			usageRec.Unary(),
+			meteringRec.Unary(),
 			logging.Unary(log),
 			validate.Unary(),
 			authn.Unary(),
@@ -95,8 +95,8 @@ func run(ctx context.Context, cmd *cli.Command) error {
 	catalogv1.RegisterCatalogServiceServer(server, catalogpresentation.NewCatalogServer(catalogUC))
 	searchUC := searchusecase.New(searchrepository.NewProducts(db))
 	searchv1.RegisterSearchServiceServer(server, searchpresentation.NewSearchServer(searchUC))
-	consoleUC := consoleusecase.New(consolerepository.NewMemberships(db))
-	consolev1.RegisterConsoleServiceServer(server, consolepresentation.NewConsoleServer(consoleUC))
+	tenancyUC := tenancyusecase.New(tenancyrepository.NewMemberships(db))
+	tenancyv1.RegisterTenancyServiceServer(server, tenancypresentation.NewTenancyServer(tenancyUC))
 	healthpb.RegisterHealthServer(server, health.NewServer())
 	reflection.Register(server)
 

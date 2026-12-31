@@ -6,8 +6,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
-
-	outboxdomain "github.com/fjnkt98/estante/backend/internal/domain/outbox"
 )
 
 type OpenSearchIndexer struct {
@@ -39,7 +37,7 @@ func (i *OpenSearchIndexer) EnsureIndex(ctx context.Context) error {
 	return nil
 }
 
-func (i *OpenSearchIndexer) Index(ctx context.Context, record outboxdomain.Record) error {
+func (i *OpenSearchIndexer) Index(ctx context.Context, record Record) error {
 	if record.EventType != "product.created" {
 		return nil
 	}
