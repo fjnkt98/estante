@@ -88,6 +88,10 @@ run = "docker compose down"
 description = "Hit the local gateways with the seeded API keys"
 run = "go test -tags e2e ./e2e -count=1"
 
+[tasks.formal-verify-tenant-isolation]
+description = "Check that the API role cannot read or write another tenant's catalog rows"
+run = "go test -tags formalverify ./backend/internal/platform/postgres ./backend/internal/repository/catalog ./backend/internal/repository/search -count=1 -run 'FormalTenantIsolation'"
+
 [tasks.pinact]
 description = "Pin GitHub Actions in workflow files"
 run = "pinact run"
