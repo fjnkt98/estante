@@ -1,7 +1,7 @@
 {
   "swagger": "2.0",
   "info": {
-    "title": "estante/catalog/v1/catalog.proto",
+    "title": "catalog/v1/catalog.proto",
     "version": "version not set"
   },
   "tags": [
@@ -9,10 +9,10 @@
       "name": "CatalogService"
     },
     {
-      "name": "ConsoleService"
+      "name": "SearchService"
     },
     {
-      "name": "SearchService"
+      "name": "TenancyService"
     }
   ],
   "consumes": [
@@ -24,7 +24,7 @@
   "paths": {
     "/v1/me": {
       "get": {
-        "operationId": "ConsoleService_GetMe",
+        "operationId": "TenancyService_GetMe",
         "responses": {
           "200": {
             "description": "A successful response.",
@@ -40,7 +40,7 @@
           }
         },
         "tags": [
-          "ConsoleService"
+          "TenancyService"
         ]
       }
     },

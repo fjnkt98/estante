@@ -1,6 +1,6 @@
 # billing
 
-billing は汎用コンテキストであり、コントロールプレーンの一部です。Plan、Subscription、UsageRecord、Invoice を持ちます。現行の backend パッケージ `usage` は、このコンテキストに対応します。
+billing は汎用コンテキストであり、コントロールプレーンの一部です。Plan、Subscription、UsageRecord、Invoice を持ちます。
 
 ## Plan
 
@@ -22,4 +22,4 @@ Invoice は `draft` から `finalized` になります。finalized の Invoice �
 
 ## 現行スキャフォールド
 
-usage ログは `tenant_id`、`rpc`、`status`、`occurred_at` を持ちます。`project_id` はありません。集計バッチ、Plan、Subscription、Invoice はありません。パッケージ名は `usage` です。
+usage ログは `tenant_id`、`rpc`、`status`、`occurred_at` を持ちます。`project_id` はありません。集計バッチ、Plan、Subscription、Invoice はありません。パッケージ名は `billing` です。

@@ -20,7 +20,7 @@ backend の gRPC interceptor が全ゲートウェイの RPC を対象にしま�
 
 診断ログとは別の logger に書きます。OpenTelemetry のサンプリング対象にしません。trace が落ちても usage は残します。資格情報は書きません。
 
-現行スキャフォールドの interceptor は `tenant_id` までを書きます。`project_id` は出しません。パッケージ名は `usage` です。
+現行スキャフォールドの interceptor は `tenant_id` までを書きます。`project_id` は出しません。interceptor のパッケージ名は `metering` です。イベントの型は billing コンテキストにあります。
 
 ## 集計
 

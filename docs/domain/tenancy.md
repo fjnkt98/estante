@@ -1,6 +1,6 @@
 # tenancy
 
-tenancy は汎用コンテキストであり、コントロールプレーンの一部です。Tenant、Project、ApiKey を持ちます。現行の backend パッケージ `console` は、このコンテキストに対応します。ブラウザアプリの `apps/console` とは別です。
+tenancy は汎用コンテキストであり、コントロールプレーンの一部です。Tenant、Project、ApiKey を持ちます。ブラウザアプリの `apps/console` とは別です。
 
 ## Tenant
 
@@ -39,4 +39,4 @@ ApiKey は 1 つの Project に閉じます。
 
 ## 現行スキャフォールド
 
-Project はありません。API キーと公開キーはテナントに紐づきます。公開キーは書き込み不可です。秘密キーと公開キーは別テーブルです。ゲートウェイトークンもあります。ゲートウェイトークンを tenancy のどこに置くかは未決です。proto サービス名は `ConsoleService` です。
+Project はありません。API キーと公開キーはテナントに紐づきます。公開キーは書き込み不可です。秘密キーと公開キーは別テーブルです。ゲートウェイトークンもあります。ゲートウェイトークンを tenancy のどこに置くかは未決です。proto サービス名は `TenancyService` です。

@@ -52,27 +52,19 @@ linters:
             - pkg: github.com/fjnkt98/estante/backend/internal/repository/search
             - pkg: github.com/jackc/pgx
             - pkg: google.golang.org/grpc
-        console-domain:
+        tenancy-domain:
           files:
-            - "**/backend/internal/domain/console/**"
+            - "**/backend/internal/domain/tenancy/**"
           deny:
-            - pkg: github.com/fjnkt98/estante/backend/internal/usecase/console
-            - pkg: github.com/fjnkt98/estante/backend/internal/presentation/console
-            - pkg: github.com/fjnkt98/estante/backend/internal/repository/console
+            - pkg: github.com/fjnkt98/estante/backend/internal/usecase/tenancy
+            - pkg: github.com/fjnkt98/estante/backend/internal/presentation/tenancy
+            - pkg: github.com/fjnkt98/estante/backend/internal/repository/tenancy
             - pkg: github.com/jackc/pgx
             - pkg: google.golang.org/grpc
-        usage-domain:
+        billing-domain:
           files:
-            - "**/backend/internal/domain/usage/**"
+            - "**/backend/internal/domain/billing/**"
           deny:
             - pkg: github.com/fjnkt98/estante/backend/internal/platform
             - pkg: google.golang.org/grpc
             - pkg: github.com/jackc/pgx
-        outbox-domain:
-          files:
-            - "**/backend/internal/domain/outbox/**"
-          deny:
-            - pkg: github.com/fjnkt98/estante/backend/internal/usecase/outbox
-            - pkg: github.com/fjnkt98/estante/backend/internal/repository/outbox
-            - pkg: github.com/jackc/pgx
-            - pkg: github.com/aws
