@@ -2,7 +2,6 @@ package search
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
@@ -33,7 +32,7 @@ func TestSearchReturnsMatchingTenantProducts(t *testing.T) {
 
 func openSearchDB(t *testing.T) *postgres.DB {
 	t.Helper()
-	database, err := postgres.Open(context.Background(), searchDatabaseURL())
+	database, err := postgres.Open(context.Background(), "postgres://estante:estante@localhost:5432/estante?sslmode=disable")
 	if err != nil {
 		t.Skipf("postgres unavailable: %v", err)
 	}
@@ -61,11 +60,4 @@ func saveSearchProduct(t *testing.T, database *postgres.DB, tenantID uuid.UUID, 
 	require.NoError(t, err)
 	require.NoError(t, catalogrepo.NewProducts(database).SaveCreated(context.Background(), product, event))
 	return product
-}
-
-func searchDatabaseURL() string {
-	if url := os.Getenv("DATABASE_URL"); url != "" {
-		return url
-	}
-	return "postgres://estante:estante@localhost:5432/estante?sslmode=disable"
 }

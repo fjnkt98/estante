@@ -3,7 +3,6 @@ package postgres
 import (
 	"context"
 	"errors"
-	"os"
 	"testing"
 
 	"github.com/fjnkt98/estante/backend/internal/db"
@@ -15,12 +14,26 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestWithTenantReturnsCallbackResult(t *testing.T) {
+	database := openTestDB(t)
+	tenantID := insertTenant(t, database)
+
+	got, err := WithTenant(context.Background(), database, tenantID, func(q *db.Queries) (string, error) {
+		if _, err := q.ListProducts(context.Background(), 1); err != nil {
+			return "", err
+		}
+		return "listed", nil
+	})
+	require.NoError(t, err)
+	assert.Equal(t, "listed", got)
+}
+
 func TestWithTenantCommitsOnSuccess(t *testing.T) {
 	database := openTestDB(t)
 	tenantID := insertTenant(t, database)
 	productID := ids.V7{}.New()
 
-	err := database.WithTenant(context.Background(), tenantID, func(q *db.Queries) error {
+	_, err := WithTenant(context.Background(), database, tenantID, func(q *db.Queries) (struct{}, error) {
 		_, err := q.InsertProduct(context.Background(), db.InsertProductParams{
 			ID:         UUID(productID),
 			TenantID:   UUID(tenantID),
@@ -29,7 +42,7 @@ func TestWithTenantCommitsOnSuccess(t *testing.T) {
 			PriceCents: 100,
 			Currency:   "JPY",
 		})
-		return err
+		return struct{}{}, err
 	})
 	require.NoError(t, err)
 
@@ -44,7 +57,7 @@ func TestWithTenantRollsBackOnError(t *testing.T) {
 	productID := ids.V7{}.New()
 	boom := errors.New("boom")
 
-	err := database.WithTenant(context.Background(), tenantID, func(q *db.Queries) error {
+	got, err := WithTenant(context.Background(), database, tenantID, func(q *db.Queries) (string, error) {
 		_, err := q.InsertProduct(context.Background(), db.InsertProductParams{
 			ID:         UUID(productID),
 			TenantID:   UUID(tenantID),
@@ -54,9 +67,10 @@ func TestWithTenantRollsBackOnError(t *testing.T) {
 			Currency:   "JPY",
 		})
 		require.NoError(t, err)
-		return boom
+		return "partial", boom
 	})
 	require.ErrorIs(t, err, boom)
+	assert.Empty(t, got)
 
 	_, err = adminGetProductSKU(t, productID)
 	assert.ErrorIs(t, err, pgx.ErrNoRows)
@@ -69,29 +83,31 @@ func TestWithTenantHidesOtherTenantRows(t *testing.T) {
 	productA := ids.V7{}.New()
 	productB := ids.V7{}.New()
 
-	require.NoError(t, database.WithTenant(context.Background(), tenantA, func(q *db.Queries) error {
+	_, err := WithTenant(context.Background(), database, tenantA, func(q *db.Queries) (struct{}, error) {
 		_, err := q.InsertProduct(context.Background(), db.InsertProductParams{
 			ID: UUID(productA), TenantID: UUID(tenantA), Sku: "a", Name: "A", PriceCents: 1, Currency: "JPY",
 		})
-		return err
-	}))
-	require.NoError(t, database.WithTenant(context.Background(), tenantB, func(q *db.Queries) error {
+		return struct{}{}, err
+	})
+	require.NoError(t, err)
+	_, err = WithTenant(context.Background(), database, tenantB, func(q *db.Queries) (struct{}, error) {
 		_, err := q.InsertProduct(context.Background(), db.InsertProductParams{
 			ID: UUID(productB), TenantID: UUID(tenantB), Sku: "b", Name: "B", PriceCents: 1, Currency: "JPY",
 		})
-		return err
-	}))
+		return struct{}{}, err
+	})
+	require.NoError(t, err)
 
-	var seen []uuid.UUID
-	err := database.WithTenant(context.Background(), tenantA, func(q *db.Queries) error {
+	seen, err := WithTenant(context.Background(), database, tenantA, func(q *db.Queries) ([]uuid.UUID, error) {
 		rows, err := q.ListProducts(context.Background(), 20)
 		if err != nil {
-			return err
+			return nil, err
 		}
+		ids := make([]uuid.UUID, 0, len(rows))
 		for _, row := range rows {
-			seen = append(seen, FromUUID(row.ID))
+			ids = append(ids, FromUUID(row.ID))
 		}
-		return nil
+		return ids, nil
 	})
 	require.NoError(t, err)
 	assert.Equal(t, []uuid.UUID{productA}, seen)
@@ -101,13 +117,14 @@ func TestWithTenantSettingDoesNotLeakToPool(t *testing.T) {
 	database := openTestDB(t)
 	tenantID := insertTenant(t, database)
 
-	require.NoError(t, database.WithTenant(context.Background(), tenantID, func(q *db.Queries) error {
+	_, err := WithTenant(context.Background(), database, tenantID, func(q *db.Queries) (struct{}, error) {
 		_, err := q.ListProducts(context.Background(), 1)
-		return err
-	}))
+		return struct{}{}, err
+	})
+	require.NoError(t, err)
 
 	var setting string
-	err := database.pool.QueryRow(context.Background(), "SELECT current_setting('app.tenant_id', true)").Scan(&setting)
+	err = database.pool.QueryRow(context.Background(), "SELECT current_setting('app.tenant_id', true)").Scan(&setting)
 	require.NoError(t, err)
 	assert.Empty(t, setting)
 }
@@ -117,12 +134,13 @@ func TestQueriesWithoutTenantSeesNoProducts(t *testing.T) {
 	tenantID := insertTenant(t, database)
 	productID := ids.V7{}.New()
 
-	require.NoError(t, database.WithTenant(context.Background(), tenantID, func(q *db.Queries) error {
+	_, err := WithTenant(context.Background(), database, tenantID, func(q *db.Queries) (struct{}, error) {
 		_, err := q.InsertProduct(context.Background(), db.InsertProductParams{
 			ID: UUID(productID), TenantID: UUID(tenantID), Sku: "hidden", Name: "hidden", PriceCents: 1, Currency: "JPY",
 		})
-		return err
-	}))
+		return struct{}{}, err
+	})
+	require.NoError(t, err)
 
 	rows, err := database.Queries().ListProducts(context.Background(), 20)
 	require.NoError(t, err)
@@ -131,7 +149,7 @@ func TestQueriesWithoutTenantSeesNoProducts(t *testing.T) {
 
 func openTestDB(t *testing.T) *DB {
 	t.Helper()
-	database, err := Open(context.Background(), databaseURL())
+	database, err := Open(context.Background(), "postgres://estante:estante@localhost:5432/estante?sslmode=disable")
 	if err != nil {
 		t.Skipf("postgres unavailable: %v", err)
 	}
@@ -153,24 +171,10 @@ func insertTenant(t *testing.T, database *DB) uuid.UUID {
 
 func adminGetProductSKU(t *testing.T, productID uuid.UUID) (string, error) {
 	t.Helper()
-	pool, err := pgxpool.New(context.Background(), adminDatabaseURL())
+	pool, err := pgxpool.New(context.Background(), "postgres://postgres:postgres@localhost:5432/estante?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
 	var sku string
 	err = pool.QueryRow(context.Background(), "SELECT sku FROM products WHERE id = $1", productID).Scan(&sku)
 	return sku, err
-}
-
-func databaseURL() string {
-	if url := os.Getenv("DATABASE_URL"); url != "" {
-		return url
-	}
-	return "postgres://estante:estante@localhost:5432/estante?sslmode=disable"
-}
-
-func adminDatabaseURL() string {
-	if url := os.Getenv("ADMIN_DATABASE_URL"); url != "" {
-		return url
-	}
-	return "postgres://postgres:postgres@localhost:5432/estante?sslmode=disable"
 }

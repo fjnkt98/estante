@@ -2,7 +2,6 @@ package catalog
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 
@@ -85,7 +84,7 @@ func openCatalogRepo(t *testing.T) (*Products, uuid.UUID) {
 
 func openRepoDB(t *testing.T) *postgres.DB {
 	t.Helper()
-	database, err := postgres.Open(context.Background(), repoDatabaseURL())
+	database, err := postgres.Open(context.Background(), "postgres://estante:estante@localhost:5432/estante?sslmode=disable")
 	if err != nil {
 		t.Skipf("postgres unavailable: %v", err)
 	}
@@ -117,24 +116,10 @@ func newProductEvent(t *testing.T, tenantID uuid.UUID, sku string) (catalogdomai
 
 func adminCount(t *testing.T, query string, id uuid.UUID) int {
 	t.Helper()
-	pool, err := pgxpool.New(context.Background(), adminRepoDatabaseURL())
+	pool, err := pgxpool.New(context.Background(), "postgres://postgres:postgres@localhost:5432/estante?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(pool.Close)
 	var n int
 	require.NoError(t, pool.QueryRow(context.Background(), query, id).Scan(&n))
 	return n
-}
-
-func repoDatabaseURL() string {
-	if url := os.Getenv("DATABASE_URL"); url != "" {
-		return url
-	}
-	return "postgres://estante:estante@localhost:5432/estante?sslmode=disable"
-}
-
-func adminRepoDatabaseURL() string {
-	if url := os.Getenv("ADMIN_DATABASE_URL"); url != "" {
-		return url
-	}
-	return "postgres://postgres:postgres@localhost:5432/estante?sslmode=disable"
 }
