@@ -28,7 +28,7 @@ Worker traffic uses `estante_worker` with `BYPASSRLS` and is out of scope.
 
 ## Coverage record
 
-Last confirmed to describe the code at commit `de69d3ade89b3ba7e6589bb323225e4d775da793`.
+Last confirmed to describe the code at commit `e92efc0`.
 
 Covered functions and statements:
 
