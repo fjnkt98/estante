@@ -2,6 +2,8 @@
 
 search はコアです。catalog の商品イベントと、review が渡す RatingSummary を読み取りモデルに載せます。catalog の Product 集約は直接更新しません。行動イベントを順位付けに使うことは、将来の候補です。
 
+検索インデックスは非同期のイベントで更新します。持っている版より新しいイベントだけを適用します。削除では文書を消さず、墓標を残します。
+
 ## SearchConfig
 
 SearchConfig は Project ごとに 1 つです。

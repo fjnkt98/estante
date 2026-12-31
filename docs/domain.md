@@ -88,8 +88,6 @@ Project がデータプレーンの単位です。Catalog、SearchConfig、Revie
 
 - AttributeDefinition の値を Product と Variant のどちらに載せるか
 - Product の `external_id` と Variant の `external_id` は、同じ一意空間か別か
-- 加盟店タイムスタンプは Product 単位か、Variant 単位か
-- status `archived` と削除、および `ProductDeleted` の関係
 - バッチ upsert は全件成功か、件ごとの成否か
 - 画像は URL か、アップロードしたオブジェクトか
 - 価格の単位

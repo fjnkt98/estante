@@ -21,7 +21,7 @@ Placement は Project に属します。1 つの Project は Placement を複数
 | bought_together | 一緒に買われた商品 | 共起 |
 | popular | 人気の商品 | 人気 |
 
-recommendation は catalog と behavior のイベントを消費し、自分用の読み取りモデルを持ちます。catalog の Product は直接更新しません。参照は内部 UUID です。
+recommendation は catalog と behavior のイベントを消費し、自分用の読み取りモデルを持ちます。catalog の Product は直接更新しません。参照は内部 UUID です。catalog のイベントは、持っている版より新しいものだけを適用します。
 
 レコメンドは `attribution_token` を返します。behavior のイベントがそのトークンを付けて届きます。
 

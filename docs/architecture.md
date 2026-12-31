@@ -75,7 +75,7 @@ backend/internal/repository/catalog/*.go
 
 PostgreSQL が正です。合意したモデルでは、データプレーンの単位は Project です。初期スキャフォールドはすべての業務テーブルに `tenant_id` を持ち、商品と outbox は行レベルセキュリティで隔離します。ID は UUIDv7 です。加盟店向けの catalog API は、合意後は加盟店の `external_id` を使います。コンテキスト同士の参照は内部 UUID です。現行の取得 RPC は内部 UUID です。
 
-商品の書き込みは、合意後は商品全体の upsert です。変更は同じトランザクションで outbox に書き、ワーカーが SQS に出し、search などの読み取りモデルへ届けます。初期スライスの検索 RPC は PostgreSQL を読みます。OpenSearch の本検索は後続です。
+商品の書き込みは、合意後は商品全体の upsert とそのバッチ形です。古い加盟店タイムスタンプの要求は `ABORTED` で拒否します。削除は墓標として残します。変更は同じトランザクションで outbox に書き、ワーカーが SQS に出し、search などの読み取りモデルへ届けます。search は版が新しいイベントだけを適用します。削除では文書を消さず、墓標を残します。初期スライスの検索 RPC は PostgreSQL を読みます。OpenSearch の本検索は後続です。
 
 search のドメインは SearchPlan までを組み立てます。OpenSearch への翻訳は repository が行います。
 
